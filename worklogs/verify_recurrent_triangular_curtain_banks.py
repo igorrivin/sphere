@@ -89,7 +89,7 @@ def split_and_weld(ball, order, terminal, w):
     tri = ball.tri
     initial = tri.size()
     banks = inspect(ball,terminal,order)
-    a,b,left,right = next(bank for bank in banks if bank[0] < w < bank[1])
+    a,_,left,right = next(bank for bank in banks if bank[0] < w < bank[1])
     page = [cap_flag(ball,left,a), refs_on(ball,("A","C",w))[0],
             refs_on(ball,("V","C",w))[0]]
     check_disk(tri,page)
@@ -382,7 +382,7 @@ def unequal_group_depths():
             built=[]
             own=[next(r for r in pair if cut.tetrahedron(r[0]).component().index()==comp)
                  for pair in copies]
-            def add(cell,refs):
+            def add(cell, refs, cut=cut, built=built):
                 new=cut.newTetrahedron()
                 built.append((new.index(),cell))
                 for i,f,names in refs:

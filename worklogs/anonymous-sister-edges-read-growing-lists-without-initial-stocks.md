@@ -1,0 +1,38 @@
+# Growing the available cuts from the marks themselves
+
+Start with two sentinel banks and no data stations per row. After \(t\) rounds each row has exactly \(t\) data banks. Any one of its \(t+1\) gaps can be used in the next round. The cut, exchange, and insertion of two new banks cost eight tetrahedra across two rows. The same integer rank in both donors makes the inverse particularly economical. A single surviving incidence identifying the stage of one new bank can identify both cuts. In a second version only the stage modulo \(d\) is read. Both statements concern combinatorial isomorphism of the final record.
+
+### The native operation
+
+Let \(K=2^a\) and number the rows by binary strings of length \(a\). At stage \(t=0,\ldots,a-1\) pair rows differing in bit \(t\), increasing from the least significant bit. For every such pair choose an independent integer \(r\) between zero and \(t\), inclusive. Keep the first \(r\) banks of each row in place, interchange the two suffixes, and insert one new bank in each row between the prefix and the foreign suffix. Each of these two banks has birth stage \(t\). The far sentinels may be identical and travel with the suffixes. The initial sentinel flags identify the oriented rows.
+
+Use the [bare bank](renewing-arbitrarily-many-banks-on-one-polygonal-binding.md) of rail length one for every token and sentinel. Cut both donors at the existing three-face junction of the chosen gap. The sentinels ensure that all four pieces are nonempty balls, even at the extreme gaps. Glue each prefix and the foreign suffix to opposite ends of a fresh one-edge bank, using the three-face terminal chart. There are two new balls, each with one additional bank, and precisely eight additional tetrahedra in total. These junctions remain proper for all subsequent cuts. This proof creates the ordered lists for arbitrary histories; on forgetting their birth stages the resulting clean rows all have the same list of lengths.
+
+There are exactly \((a!)^{K/2}\) independent histories, with \(m=Ka\) final tokens and
+\[
+              \log(\#\text{histories})=(m/2)\log a-O(m).
+\]
+The number of material banks used over the whole construction, including those in the initial rows, is \(O(m)\). No initial row needs an array of \(a\) candidate sites.
+
+### A witness can point to a different row than its true sister
+
+Immediately after an insertion, its two tokens lie in rows that agree below bit \(t\) and differ in bit \(t\). All subsequent exchanges change only a higher row bit. Thus the **least differing bit** of their two final row addresses is exactly \(t\). A matching of sister tokens, read only at the end, gives the entire birth-stage array. The inverse runs the stages backwards. At stage \(t\), the two rows in each pair each contain exactly one stage-\(t\) token, at the same ordinal \(r+1\). Delete the tokens and exchange the suffixes back. This recovers both donors and \(r\).
+
+It suffices for each token to point to *any* row whose address first differs at its birth bit. Such pointers may share targets, need no chronology and need not pair tokens. For the full-stage inverse it even suffices to read the birth stage only for each token born on the bit-zero shore, if those tokens are recognizable. After later exchanges are reversed, each bit-zero row has exactly one such token of the current stage. Its ordinal identifies both cuts. The actual eight-tetrahedron operation does not install these pointers between rows.
+
+### How much of the stage is enough?
+
+Instead suppose every terminal token identifies only its birth stage modulo \(d\), with \(1\le d\le a\). No sister or individual event needs to be named. Then the number of different ordered terminal arrays of these residues is at least
+\[
+  \left(\prod_{s=1}^{a}\frac{s}{\lceil s/d\rceil}\right)^{K/2}
+       \ \ge\ \exp\!\big((m/2)\log d-O(m)\big).
+\]
+To bound a fibre, at the reverse step with current row length \(s=t+1\) list the ordinals at which **both** rows of each pair carry residue \(t\bmod d\). If this pair has \(c_i\) candidate ordinals, the step has at most \(\prod_i c_i\) preimages. Every actual candidate consumes two distinct occurrences of the residue. Across all \(K\) current rows exactly \(K\lceil s/d\rceil\) occurrences have that residue, since \(K\) tokens were born at each stage. The arithmetic-geometric mean bound gives \(\prod_i c_i\le\lceil s/d\rceil^{K/2}\); states without a valid predecessor can be discarded. The same bound applies on every branch of the reverse search. Divide the history count by the product of these reverse bounds. Finally \(\lceil s/d\rceil\le 2\max(1,s/d)\) and \(d!\ge(d/e)^d\), which prove the inequality. At \(d=a\) every history is recovered uniquely.
+
+Suppose on an \(\exp(-O(m))\) fraction of histories spheres of \(O(m)\) tetrahedra carry the ordered rows together with these residue readings. A minor model suffices, for example using disjoint row paths with one station per token and disjoint connected sets for the \(d\) residue classes, with an edge from every station to its class. Finite simplex roles can specify contracted and retained cells at \(O(m)\) bits. Naming the rows, orienting their paths, and naming the \(d\) classes costs at most \(\log(K!)+K\log 2+\log(d!)=O(m)\) nats. The displayed bound survives all these costs. With \(d=\lceil\exp(\log^*m)\rceil\) for sufficiently large \(a\), this would give \(\Omega(m\log^*m)\) in the logarithm of the number of sphere types through linear size. This uses only a slowly growing number of different physical markings and tolerates arbitrary identifications of the events in each class. If a material output gives a list of at most \(L\) class candidates at each token, guessing the true classes costs at most a further \(m\log L\) nats.
+
+There is also room to pay *more* per station when reading a larger alphabet. At volume \(O(mc(d))\), with \(1\le c(d)\le\log d\), the ratio to compare is \(\log d/c(d)\). In particular a reader of the full birth stage can spend \(O(\log a/\log^*m)\) tetrahedra **per inserted bank on average** and still retain the iterated logarithm after all finite role and size losses. Any \(o(\log a)\) average suffices for a divergent rate. Here \(m=a2^a\), so \(\log^*(m\log a)=\log^*m+O(1)\). For the finite alphabet estimate itself the loss in the displayed product from \(d^{m/2}\) is at most \((K/2)\log\binom{a+d}{d}\) in its logarithm, by summing \(\log(d\lceil s/d\rceil/s)\le\log(1+d/s)\).
+
+There is an unconditional literal realization for comparison. Keep each bank's class in its attached ball along a private lateral triangle using a bounded-size binary letter per digit of its fixed-width code. Cuts at bank junctions keep these decorations whole. Alternatively, cap and number the final rows and inscribe their class bits in the [terminal sphere word](one-final-socket-directory-for-a-forest-of-balls.md). This gives actual spheres of \(O(m(1+\log d))\) tetrahedra. To keep the iterated logarithm in the **rate**, the additional cost has to be shared across occurrences. The common [product between sister poles](a-renewable-boundary-disk-for-all-reflected-socket-poles.md) supplies edges at a single stage; the endpoints needed here are the individual inserted banks after all later exchanges. The two physical tasks differ.
+
+The [verifier](verify_growing_bank_markings.py) performs five levels on 32 actual balls, recovers the terminal lists from the original near flags, then recovers all chosen ranks when supplied the anonymous sister matching. It checks the residue fibre bound against all 1,296 histories at depth three. There are 625 different residue-two arrays at that depth.

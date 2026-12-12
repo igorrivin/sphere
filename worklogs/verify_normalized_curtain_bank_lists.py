@@ -21,7 +21,7 @@ def make_list(lengths):
         offset = tri.size()
         tri.insertTriangulation(template.tri)
 
-        def location(names, exterior=False):
+        def location(names, exterior=False, template=template, offset=offset):
             return shift(face(template, names, exterior), offset)
 
         left_end = [location((*edge, left), True) for edge in ('AT', 'TC', 'CV')]

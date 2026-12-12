@@ -1,7 +1,7 @@
 """Cut, transfer, preserve a lateral clone bridge, then undo physical forest transfers."""
 
-from dataclasses import dataclass
 import random
+from dataclasses import dataclass
 
 from verify_staggered_two_lane_book import R, join
 

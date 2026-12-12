@@ -182,7 +182,201 @@ def build_pair(length, pivot):
                     ball.tri.tetrahedron(i).vertex(k).index() for k in range(4) if k != j
                 }
                 assert protected_vertices.isdisjoint(trace)
+    d_index, d_cell = next((i, cell) for i, cell in enumerate(unit.cells) if "D" in cell)
+    d_corner = d_cell.index("D")
+    root_name = ball.cells[after(d_index)][d_corner]
+    poles = [seg["v"] for seg in segments]
+    (root_pole,) = [v for v in poles if any(v in cell and root_name in cell for cell in ball.cells)]
+    ball.control_edges = []
+    for a, b in [(root_name, root_pole), tuple(poles)]:
+        actual = set()
+        for i, cell in enumerate(ball.cells):
+            if a in cell and b in cell:
+                j, k = cell.index(a), cell.index(b)
+                edge = ball.tri.tetrahedron(i).edge(j, k)
+                assert edge.isBoundary()
+                actual.add(edge.index())
+                witness = i, j, k
+        assert len(actual) == 1
+        ball.control_edges.append(witness)
+    ball.control_root = after(d_index), d_corner
     return ball, segments, receipt, current_stock
+
+
+def check_proper_seam(tri, faces):
+    """Each half is an embedded three-triangle disk whose rim stays on the boundary."""
+    incidence = defaultdict(int)
+    vertices = set()
+    for i, j in faces:
+        tet = tri.tetrahedron(i)
+        assert tet.adjacentTetrahedron(j) is not None
+        corners = tuple(k for k in range(4) if k != j)
+        vertices.update(tet.vertex(k).index() for k in corners)
+        for a, b in combinations(corners, 2):
+            incidence[tet.edge(a, b).index()] += 1
+    assert len(vertices) == 5 and sorted(incidence.values()) == [1, 1, 1, 1, 1, 2, 2]
+    for edge, count in incidence.items():
+        assert tri.edge(edge).isBoundary() == (count == 1)
+
+
+def boundary_control(tri, edge_refs, size, expected_vertices):
+    group = defaultdict(set)
+    for i, j, k in edge_refs:
+        tet = tri.tetrahedron(i)
+        edge = tet.edge(j, k)
+        assert edge.isBoundary()
+        group[tet.component().index()].add(edge.index())
+    assert len(group) == tri.countComponents()
+    for edges in group.values():
+        assert len(edges) == size
+        graph = defaultdict(set)
+        for eid in edges:
+            edge = tri.edge(eid)
+            v, w = (edge.vertex(k).index() for k in range(2))
+            assert v != w
+            graph[v].add(w)
+            graph[w].add(v)
+        assert len(graph) == size + 1
+        pool = [next(iter(graph))]
+        visited = set()
+        while pool:
+            v = pool.pop()
+            if v not in visited:
+                visited.add(v)
+                pool.extend(graph[v] - visited)
+        assert len(visited) == len(graph)
+        assert len(visited & expected_vertices) == len(expected_vertices) // len(group)
+
+
+def third_round(table, balls, views, offsets, ranks):
+    from verify_staggered_two_lane_book import add_boundary_prism
+
+    # Which source tetrahedra now support the four distinct four-triangle ends?
+    windows = defaultdict(dict)
+    choices = defaultdict(list)
+    seams = []
+    for slot, diagram in enumerate(views[0]):
+        for labels in [("UAt", "UtQ", "UVQ"), ("UVz", "UzL", "AUL")]:
+            seam = [diagram[frozenset(key)][:2] for key in labels]
+            check_proper_seam(table, seam)
+            seams.append(seam)
+        for side, (ball, segs, _, stocks) in enumerate(balls):
+            seg = segs[slot]
+            for x, faces in stocks[slot].items():
+                group = None
+                for i, j in faces:
+                    tet = ball.tri.tetrahedron(i)
+                    mate = tet.adjacentTetrahedron(j)
+                    occurrences = [(i, j), (mate.index(), tet.adjacentGluing(j)[j])]
+                    for k, opp in occurrences:
+                        names = ball.cells[k]
+                        upt = table.tetrahedron(offsets[side] + k)
+                        binding = upt.vertex(names.index(seg["u"])).index()
+                        group = binding
+                        if x != ranks[slot][side]:
+                            continue
+                        keys = {seg["u"]: "U", seg["a"]: "A", seg["v"]: "V"}
+                        typed = [
+                            ("outside" if c == opp else keys.get(v, "s" + str(side)))
+                            for c, v in enumerate(names)
+                        ]
+                        end_key = frozenset(v for c, v in enumerate(typed) if c != opp)
+                        assert upt.adjacentTetrahedron(opp) is None
+                        windows[binding][end_key] = (offsets[side] + k, opp, typed)
+                if x != ranks[slot][side]:
+                    choices[group].append([(offsets[side] + i, j) for i, j in faces])
+    assert len(windows) == 4 and all(len(fans) == 4 for fans in windows.values())
+    if len(choices) != 4:
+        return 0
+    # Join these two balls through a spare triangle separate from the socket interiors.
+    donor = R.Triangulation3(table)
+    controls = [
+        (i + offsets[side], j, k)
+        for side, (ball, _, _, _) in enumerate(balls)
+        for i, j, k in ball.control_edges
+    ]
+    active_poles = set()
+    for fans in windows.values():
+        i, _, labels = next(row for row in fans.values() if "V" in row[2])
+        active_poles.add(donor.tetrahedron(i).vertex(labels.index("V")).index())
+    boundary_control(donor, controls, 2, active_poles)
+    roots = {}
+    for side, (ball, _, _, _) in enumerate(balls):
+        i, k = ball.control_root
+        tet = donor.tetrahedron(i + offsets[side])
+        roots[tet.component().index()] = tet.vertex(k).index()
+    assert len(roots) == 2
+    tips = {(i, j) for fans in windows.values() for i, j, _ in fans.values()}
+    openings = {}
+    for tet in donor.tetrahedra():
+        for j in range(4):
+            if tet.adjacentTetrahedron(j) is not None or (tet.index(), j) in tips:
+                continue
+            corners = tuple(c for c in range(4) if c != j)
+            if any(tet.vertex(c).index() in windows for c in corners):
+                continue
+            comp = tet.component().index()
+            root_corners = [k for k in corners if tet.vertex(k).index() == roots[comp]]
+            if root_corners:
+                (first,) = root_corners
+                ordered = (first, *(k for k in corners if k != first))
+                openings.setdefault(comp, (tet.index(), j, ordered))
+    assert len(openings) == 2
+    sockets = list(openings.values())
+    prior_size = donor.size()
+    add_boundary_prism(donor, *sockets)
+    joined_roots = {donor.tetrahedron(i).vertex(corners[0]).index() for i, _, corners in sockets}
+    assert len(joined_roots) == 2
+    vertical = next(
+        (i, j, k)
+        for i in range(prior_size, donor.size())
+        for j, k in combinations(range(4), 2)
+        if {donor.tetrahedron(i).vertex(j).index(), donor.tetrahedron(i).vertex(k).index()}
+        == joined_roots
+    )
+    controls.append(vertical)
+    poles_after_join = set()
+    for fans in windows.values():
+        i, _, labels = next(row for row in fans.values() if "V" in row[2])
+        poles_after_join.add(donor.tetrahedron(i).vertex(labels.index("V")).index())
+    pole_refs = [
+        (tet.index(), j)
+        for tet in donor.tetrahedra()
+        for j in range(4)
+        if tet.vertex(j).index() in poles_after_join
+    ]
+    assert donor.isBall()
+    for seam in seams:
+        check_proper_seam(donor, seam)
+    for banks in choices.values():
+        for i, j in banks[len(banks) // 2]:
+            donor.tetrahedron(i).unjoin(j)
+    assert donor.isValid() and donor.countComponents() == 5
+    for seam in seams:
+        check_proper_seam(donor, seam)
+    across = donor.size()
+    donor.insertTriangulation(donor)
+    swap = {"A": "A", "U": "U", "V": "V", "s0": "s1", "s1": "s0", "outside": "outside"}
+    for window in windows.values():
+        for i, j, labels in window.values():
+            reflected = [swap[v] for v in labels]
+            target = frozenset(v for c, v in enumerate(reflected) if c != j)
+            k, l, other = window[target]
+            join((donor.tetrahedron(i), reflected, j), (donor.tetrahedron(k + across), other, l))
+    comp = donor.triangulateComponents()
+    assert donor.isValid() and len(comp) == 2 and all(piece.isBall() for piece in comp)
+    all_controls = [(i + shift, j, k) for shift in (0, across) for i, j, k in controls]
+    # At this stage the cut poles are duplicated again; both copies of every
+    # old control-tree edge are nevertheless assigned to different components.
+    returned_poles = {
+        donor.tetrahedron(i + shift).vertex(j).index() for shift in (0, across) for i, j in pole_refs
+    }
+    assert len(returned_poles) == 8
+    boundary_control(donor, all_controls, 5, returned_poles)
+    for seam in seams:
+        for shift in (0, across):
+            check_proper_seam(donor, [(i + shift, j) for i, j in seam])
+    return 1
 
 
 def check_second_round(length, pivot, other_pivot):
@@ -191,7 +385,7 @@ def check_second_round(length, pivot, other_pivot):
     dual = {"A": "A", "U": "U", "V": "V", "Q": "z", "z": "Q", "t": "L", "L": "t"}
     # Match the available ranks numerically from the root end of each segment.
     options = [list(zip(sorted(balls[0][3][slot]), sorted(balls[1][3][slot]))) for slot in range(2)]
-    count = 0
+    count = third = 0
     for ranks in product(*options):
         donors = []
         for side, (ball, _, _, stocks) in enumerate(balls):
@@ -233,13 +427,15 @@ def check_second_round(length, pivot, other_pivot):
                 end_sites.add(station)
                 landmarks.add(centre)
             assert len(end_sites) == 2 and len(landmarks) == 1
+        third += third_round(table, balls, views, offsets, ranks)
         count += 1
-    return count
+    return count, third
 
 
 if __name__ == "__main__":
-    count = sum(check_second_round(9, p, q) for p, q in product(range(2, 7), repeat=2))
+    results = [check_second_round(9, p, q) for p, q in product(range(2, 7), repeat=2)]
     print(
-        f"{count} second-round rank pairs after 25 independent pairs of initial cuts; "
+        f"{sum(r for r, _ in results)} second-round rank pairs after 25 independent pairs of initial cuts; "
         "both reflected rails borrowed exactly"
     )
+    print(f"{sum(t for _, t in results)} third-round cuts and gluings retaining previous proper disks")

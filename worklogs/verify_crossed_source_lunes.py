@@ -12,7 +12,7 @@ from verify_independent_book_page_cuts import FaceTable, R
 from verify_link_source_propagation import incident_edges
 from verify_shared_class_carrier import tetra_roles
 from verify_transport_packet_on_rank_carrier import glue
-from verify_filtered_lookup_run_repairs import carve
+from verify_filtered_lookup_run_repairs import carve, change_hub
 from verify_opposite_triangle_slope import triangle_cap
 from itertools import product
 
@@ -114,6 +114,7 @@ def epoch(
     target_first=False,
     require_common_far=True,
     polygonal_repair=None,
+    renewable=None,
 ):
     q, w = 0, 2
     m = (len(ss) - 3) // 12
@@ -121,11 +122,26 @@ def epoch(
     front, back = poles
     p = ss[9 * i : 9 * i + 9]
     tar = ss[9 * m + 3 * target : 9 * m + 3 * target + 3]
+    if renewable is not None:
+        tar = renewable[target]
     base = 20000 + 30 * i
     u = base + 2
     for block, h in zip((p[3:6], tar), (base, base + 1)):
         a, y, b = block
-        carve(T, rf, v, front, back, a, b, y, h)
+        if renewable is None:
+            carve(T, rf, v, front, back, a, b, y, h)
+        else:
+            # The fresh middle uniquely specifies the two selected rim edges.
+            cells = [
+                j
+                for j, row in tetra_roles(T, rf).items()
+                if v in row
+                and y in row
+                and (a in row or b in row)
+                and (q in row or w in row)
+            ]
+            assert len(cells) == 4
+            change_hub(T, rf, v, h, cells, (q, a, w, b))
     rake(T, rf, front, v, [base, base + 1], u)
     pairs = [ends for _, ends in assemble_banks(T, rf, (front, u), [v])]
     rf, mp = rereg(T, rf, back, u, [v], pairs, v, {v: [base + 3, base + 4]})
@@ -276,11 +292,36 @@ def epoch(
     # neither q nor w has appeared as a virgin station or true receipt endpoint.
     if i + 1 < m:
         (x,) = set(rings(T, rf, *ss[9 * (i + 1) + 1 : 9 * (i + 1) + 3])[0]) - {q, w, v}
+    if renewable is not None:
+        from verify_single_active_guard_harvests import subdivide_edge
+
+        landmark = tar[0]
+        (marked,) = [pair for pair in pair_receipts if landmark in pair]
+        (source_end,) = set(marked) - {landmark}
+        (ring,) = rings(T, rf, landmark, source_end)
+        assert len(ring) == len(set(ring)) == 4
+        fresh = 8500000 + 2 * i
+        T, rf = subdivide_edge(T, rf, landmark, source_end, fresh + 1)
+        T, rf = subdivide_edge(T, rf, landmark, fresh + 1, fresh)
+        renewable[target] = (landmark, fresh, fresh + 1)
+        receipts.remove(marked)
+        receipts.extend(
+            ((landmark, fresh), (fresh, fresh + 1), (fresh + 1, source_end))
+        )
+        for pole in (q, w):
+            circles = rings(T, rf, pole, v)
+            for left, middle, right in renewable.values():
+                assert any(
+                    middle == value
+                    and {ring[j - 1], ring[(j + 1) % len(ring)]} == {left, right}
+                    for ring in circles
+                    for j, value in enumerate(ring)
+                )
     ft = FaceTable(T, rf)
     tr = {}
     mids = [ss[9 * j + 4] for j in range(i + 1, m)] + [
         ss[9 * m + 3 * j + 1]
-        for j in range(m)
+        for j in (range(m) if renewable is None else ())
         if all(ss[9 * m + 3 * j] not in pair for pair in receipts)
     ]
     for y in mids:

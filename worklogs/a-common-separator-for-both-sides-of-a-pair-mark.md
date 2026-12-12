@@ -1,0 +1,17 @@
+# A common separator for the two banks of a pair mark
+
+Start with the join of the pole triangle \(Q,P,R\) and a station circle. Choose three stations \(W,g,y\) in that order, with at least one internal station in each of the two intervening arcs. There is a five-tetrahedron net operation leaving a private degree-one \(Wy\) and the pristine star of \(R\). After the operation there are three actual \(QP\) lookup directions. Their closed station sets are
+
+\[
+  [W,g],\qquad [g,y],\qquad [y,W]\cup\{g\}.
+\]
+
+All three see **the same physical \(Qg\)**. In particular the new breaks in the lookup divide the two banks at a prescribed common separator, even when the material receipt joins distant stations on opposite banks.
+
+Retire the interior stations of the first arc successively from \(W\) and those of the second successively from \(y\), using the zero-net exchanges. Their last two shortcut edges are \(Wg\) and \(gy\). At \(g\) write the \(gP\) lune at its \(W,y\) faces, then push its core across \(gWy\) into the folded tetrahedron \(P_0P_1Wy\). The two other new tetrahedra have respective vertex lists \(gP_0P_1W\) and \(gP_0P_1y\). Accordingly both old degree-four shortcut edges gain exactly one corner. Their two parameter stars have disjoint tetrahedron sets: no tetrahedron in either star has both \(W\) and \(y\). They can meet along boundary faces at \(g\), with their original maps retained.
+
+Apply the [five-corner reopening with a fan from \(Q\)](reopening-a-pruned-interval-with-a-marked-edge.md) to each shortcut. Each creates its own new \(QP\) edge, interior to that replacement. Its two sector contacts with the old direction are at the two ends of its arc. The common \(Qg\) stays single. Reopen the earlier pockets by ordinary four-for-four exchanges. Each interior station inherits just its own bank's new direction, the old direction retains the complementary run, and at each end both the old and incident new directions are present. This proves the station sets and the exact charge \(3+1+1\). The proof that the whole star of \(R\) is restored applies on both arcs.
+
+There is a further repeatable operation in this output. Any list of \(k\) chosen stations can be added as pages of the *very same* \(Qg\) for at most \(2k\) tetrahedra, with all earlier receipts and the \(QR\) lookup retained. More generally assume every current \(QP\) germ sees this \(Qg\), while every station has a germ on some \(QP\). Given \(x\) whose \(Qx\) is not yet adjacent to \(Qg\), select one of its incident directions \(P_i\). The lune on \(QP_i\) between its two actual pages \(x,g\) creates a \(Qgx\) face on that same \(Qg\). Both daughters of \(P_i\) still see \(g\), as the input face \(QP_i g\) is cut into two banks. Earlier lookup pages on \(Qg\) survive. This gives the assertion by induction. It uses the actual \(Qg\) and \(QP_i\) incidences; sharing the true pole name alone is insufficient. Such pages can all be installed, but an arbitrary subsequent write *using \(Qg\) as its split axis* would change that shared lookup.
+
+The [native check](verify_fixed_separator_mark.py) constructs both pockets separately, checks all three physical station sets, the unique \(Qg\), the complete pristine \(R\) star and the folded receipt, and then repeatedly exposes extra \(Qg\) pages from the different sectors. It checks the common-separator property again after the additional sector splits.

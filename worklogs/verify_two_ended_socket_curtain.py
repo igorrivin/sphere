@@ -97,7 +97,7 @@ def check(length):
     return len(signed)
 
 
-def concatenated(length, suffix):
+def make_banks(length, suffix):
     tri, strip, receiver, offset = make(length)
     line = ["s", *range(suffix), "u"]
     foreign = NamedBall(
@@ -122,6 +122,11 @@ def concatenated(length, suffix):
         k = next(k for k, c in enumerate(cap_names) if c not in key)
         join((tri.tetrahedron(start + i), names, j), (new, cap_names, k))
     assert tri.isValid() and tri.isBall()
+    return tri, strip, receiver, offset, foreign, start, tip
+
+
+def concatenated(length, suffix):
+    tri, strip, receiver, offset, foreign, start, tip = make_banks(length, suffix)
     seen_carriers = set()
     count = 0
     for model, shift, bank, cells in [

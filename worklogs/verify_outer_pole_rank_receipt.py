@@ -262,6 +262,117 @@ def renewal_patch(tri, old_cells, front, new_cells, site, recorded_tip):
         assert witness.edge(witness_cell.index("C"), witness_cell.index(recorded_tip)).degree() == 4
 
 
+def detach_and_register(tri, old_cells, front, new_cells, tip, site):
+    if site >= tip - 1:
+        return
+    z = tip - 1
+    raw = {frozenset(cell): (front + k, cell) for k, cell in enumerate(new_cells)}
+    pure = {front + k for k, cell in enumerate(new_cells) if "U" not in cell}
+    def ref(cell, omit):
+        i, names = raw[frozenset(cell)]
+        return i, names.index(omit), names
+    def verts(ref):
+        i, f, names = ref
+        return {name: tri.tetrahedron(i).vertex(k).index() for k, name in enumerate(names) if k != f}
+    def actual_triangle(ref):
+        i, f, _ = ref
+        return tri.tetrahedron(i).triangle(f)
+    def boundary(ref):
+        i, f, _ = ref
+        return tri.tetrahedron(i).adjacentTetrahedron(f) is None
+    def edge_id(ref, u, v):
+        i, _, names = ref
+        return tri.tetrahedron(i).edge(names.index(u), names.index(v)).index()
+    clean_end = [ref((a,"C",z,tip), z) for a in ("A","V")]
+    archive_end = [ref((a,"C",tip,"U"), "U") for a in ("A","V")]
+    strip = [ref((a,"C",z,tip), "C") for a in ("A","V")]
+    old_exit = [ref((a,"C",tip,"U"), "C") for a in ("A","V")]
+    initial_rim = [ref((a,"C",0,1), 1) for a in ("A","V")]
+    assert all(boundary(f) for f in strip + old_exit + initial_rim)
+    for a, b in zip(clean_end, archive_end):
+        assert actual_triangle(a) == actual_triangle(b)
+        tri.tetrahedron(a[0]).unjoin(a[1])
+    assert tri.isValid() and tri.countComponents() == 3
+    assert all(piece.isBall() for piece in tri.triangulateComponents())
+    for i in pure:
+        tet = tri.tetrahedron(i)
+        for j in range(4):
+            neighbour = tet.adjacentTetrahedron(j)
+            assert neighbour is None or neighbour.index() in pure
+    assert set(verts(clean_end[0]).values()).isdisjoint(verts(archive_end[0]).values())
+    for (i, f, old), (j, g, new) in zip(old_exit, strip):
+        mapping = {tip:"z", "U":"terminal"}
+        left = [mapping.get(v, v) for v in old]
+        right = ["z" if v == z else "terminal" if v == tip else v for v in new]
+        join((tri.tetrahedron(i), left, f), (tri.tetrahedron(j), right, g))
+    assert tri.isValid() and tri.countComponents() == 2
+    assert all(piece.isBall() for piece in tri.triangulateComponents())
+    outside = set()
+    for i in pure:
+        for f in range(4):
+            tet = tri.tetrahedron(i)
+            neighbour = tet.adjacentTetrahedron(f)
+            if neighbour is not None and neighbour.index() not in pure:
+                outside.add(tet.triangle(f).index())
+    assert outside == {actual_triangle(f).index() for f in strip}
+    assert all(boundary(f) for f in clean_end + archive_end + initial_rim)
+    old_e = []
+    for a in ("A","V"):
+        i, names = next((i,names) for i,names in enumerate(old_cells)
+                        if set(names) == {"C","R","D",a})
+        old_e.append((i, names.index("R"), names))
+    e_new = old_e + archive_end
+    assert all(boundary(f) for f in e_new)
+    for i, a in enumerate(("A","V")):
+        assert edge_id(old_e[i],a,"C") == edge_id(archive_end[i],a,"C")
+        assert verts(archive_end[i])[tip] == verts(strip[i])[z]
+        assert verts(clean_end[i])[tip] == verts((old_exit[i]))["U"]
+        assert verts(archive_end[i])["C"] != verts(clean_end[i])["C"]
+    edge_archive = edge_id(archive_end[0],"C",tip)
+    assert edge_archive == edge_id(archive_end[1],"C",tip)
+    assert tri.edge(edge_archive).isBoundary() and tri.edge(edge_archive).degree() == 2
+    assert edge_archive != edge_id(clean_end[0],"C",tip)
+    counts = defaultdict(int)
+    for i, j, names in e_new:
+        tet = tri.tetrahedron(i)
+        for a,b in combinations([k for k in range(4) if k!=j],2):
+            counts[tet.edge(a,b).index()] += 1
+    assert counts[edge_archive] == 2
+    assert sorted(counts.values()) == [1]*4+[2]*4
+    chart_vertices = set.union(*(set(verts(f).values()) for f in e_new))
+    outer = {verts(clean_end[i])[a] for i,a in enumerate(("A","V"))}
+    active = []
+    for rank in range(1,tip-1):
+        section = [ref((a,"C",rank-1,rank),rank-1) for a in ("A","V")]
+        assert set.union(*(set(verts(f).values()) for f in section)) & chart_vertices == outer
+        if rank == site:
+            active = section
+    binding = [edge_id(clean_end[i],a,"C") for i,a in enumerate(("A","V"))]
+    for i,a in enumerate(("A","V")):
+        witness = ref((a,"C",z,tip),tip)
+        assert edge_id(witness, a, "C") == binding[i]
+        assert not boundary(witness)
+        assert verts(witness)[z] == verts(archive_end[i])[tip]
+    assert set.union(*(set(verts(f).values()) for f in initial_rim+clean_end)) & chart_vertices == outer
+    # Perform the following observed cut and the two reflected half-window gluings.
+    copy = R.Triangulation3(tri)
+    offset = copy.size()
+    copy.insertTriangulation(tri)
+    for i,j,_ in active:
+        for d in (0,offset):
+            copy.tetrahedron(i+d).unjoin(j)
+    assert copy.isValid() and copy.countComponents() == 6
+    for left,right in ((initial_rim,clean_end),(clean_end,initial_rim)):
+        for (i,f,names),(j,g,other) in zip(left,right):
+            fr = ["window-tip" if v in (0,tip) else v for v in names]
+            to = ["window-tip" if v in (0,tip) else v for v in other]
+            join((copy.tetrahedron(i),fr,f),(copy.tetrahedron(j+offset),to,g))
+    assert copy.isValid() and copy.countComponents()==4
+    assert all(k.isBall() for k in copy.triangulateComponents())
+    roots = [{copy.tetrahedron(i+d).component().index() for i,j,names in e_new} for d in (0,offset)]
+    assert len(roots[0]) == len(roots[1]) == 1 and roots[0] != roots[1]
+
+
 def rotate_clean_prefix(length, rank, site, skip_write=False):
     ball = write_and_cut(length, rank, True, skip_write)
     tri = ball.tri
@@ -312,6 +423,8 @@ def rotate_clean_prefix(length, rank, site, skip_write=False):
     degree_list = sorted(e.degree() for e in tri.edges()
                          if {e.vertex(0).index(), e.vertex(1).index()} == cx)
     assert degree_list == ([4] if skip_write else [2, 2, 4])
+    if skip_write:
+        detach_and_register(R.Triangulation3(tri), ball.cells, front, new_cells, rank, site)
     renewal_patch(R.Triangulation3(tri), ball.cells, front, new_cells, site, rank)
     chosen = {}
     for k, cell in enumerate(new_cells):
@@ -341,3 +454,4 @@ if __name__ == "__main__":
     for n, r, z in repeats:
         rotate_clean_prefix(n, r, z, skip_write=True)
     print(f"{len(repeats)} further full returns using the unique degree-four sector diagonal without any lune.")
+    print(f"{sum(z < r - 1 for _, r, z in repeats)} pure-root detaches, swapped registrations, archived ranks and next reflected cuts.")

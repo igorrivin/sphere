@@ -1,6 +1,7 @@
 """Check trisection incidence tables and their guard matching realizations."""
 
-from itertools import combinations, permutations
+from collections import Counter
+from itertools import combinations, permutations, product
 from math import factorial
 from random import Random
 
@@ -153,6 +154,37 @@ def check_three_bank_integrals():
     return tested
 
 
+def check_sparse_observer_readings():
+    checked = 0
+    for width in range(1, 5):
+        bank = range(width)
+        modes = tuple(product(range(3), repeat=width))
+        inventory = Counter()
+        for a_order in permutations(bank):
+            for b_order in permutations(bank):
+                triples = [(a, width + b, 2 * width + k)
+                           for k, (a, b) in enumerate(zip(a_order, b_order))]
+                eta = guard_matching(triples)
+                exits = []
+                for a, b, c in triples:
+                    variable = 2 * c
+                    guard = (variable - 1) % len(eta)
+                    variable_exit = ((eta[variable] + 1) % len(eta)) // 2
+                    guard_exit = eta[guard] // 2
+                    assert {variable_exit, guard_exit} == {a, b}
+                    exits.append((None, variable_exit, guard_exit))
+                for choice in modes:
+                    reading = tuple(exits[k][mode] for k, mode in enumerate(choice))
+                    inventory[reading] += 1
+                    checked += 1
+        for reading, multiplicity in inventory.items():
+            observed = [s for s in reading if s is not None]
+            from_a = sum(s < width for s in observed)
+            from_b = len(observed) - from_a
+            assert multiplicity == factorial(width - from_a) * factorial(width - from_b)
+    return checked
+
+
 def main():
     rng = Random(20261212)
     checks = overlaps = 0
@@ -171,7 +203,8 @@ def main():
         table_count += len(records)
     print(f"{checks} numerical repairs, including {overlaps} with reused sites; "
           f"{table_count} distinct guard matchings with exact ternary inverse; "
-          f"{check_three_bank_integrals()} three-bank integral recoveries")
+          f"{check_three_bank_integrals()} three-bank integral recoveries; "
+          f"{check_sparse_observer_readings()} sparse one-partner readings")
 
 
 if __name__ == "__main__":

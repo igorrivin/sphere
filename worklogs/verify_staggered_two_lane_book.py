@@ -254,7 +254,53 @@ def build_and_check(length):
     return ball
 
 
-def separate_socket_cuts(length, count):
+def join_half_socket_prism(tri, sides, start):
+    facets = defaultdict(list)
+    roles = ('A', 'U', 'V', 'p', 'q')
+    maps = [{'z': 'p', 'L': 'q'}, {'Q': 'p', 't': 'q'}]
+    for level, names in enumerate((('UVz', 'UzL', 'AUL'), ('UVQ', 'UtQ', 'UAt'))):
+        for face in names:
+            i, j, labels = sides[frozenset(face)]
+            assert tri.tetrahedron(start + i).adjacentTetrahedron(j) is None
+            names_at_end = [(level, maps[level].get(label, label)) for label in labels]
+            key = frozenset(names_at_end[k] for k in range(4) if k != j)
+            facets[key].append((tri.tetrahedron(start + i), names_at_end, j))
+    for template in ('UVp', 'Upq', 'AUq'):
+        a, b, c = sorted(template, key=roles.index)
+        bottom = tuple((0, s) for s in (a, b, c))
+        top = tuple((1, s) for s in (a, b, c))
+        for cell in [(*bottom, top[2]), (bottom[0], bottom[1], top[1], top[2]),
+                     (bottom[0], *top)]:
+            tetrahedron = tri.newTetrahedron()
+            for j in range(4):
+                key = frozenset(cell[:j]+cell[j+1:])
+                facets[key].append((tetrahedron, cell, j))
+    for entries in facets.values():
+        if len(entries) == 2:
+            join(*entries)
+        else:
+            assert len(entries) == 1
+
+
+def return_source_prisms(unit, donor, sides, width, length, count):
+    faces = list(unit.facets())
+    tests = 0
+    for choices in product(range(length), repeat=count):
+        divided = R.Triangulation3(donor)
+        for i, x in enumerate(choices):
+            for a, b in [('A', 'U'), ('U', 'V')]:
+                k, face = next((k, s) for k, s, names in faces if names == {a, b, x})
+                divided.tetrahedron(i * width + k).unjoin(face)
+        assert divided.countComponents() == count + 1
+        for i in range(count):
+            join_half_socket_prism(divided, sides, i * width)
+            assert divided.isValid() and divided.countComponents() == count-i
+        assert divided.isBall() and divided.size() == donor.size() + 9*count
+        tests += 1
+    return tests
+
+
+def separate_socket_cuts(length, count, all_roots=False):
     unit = build_and_check(length)
     donor = R.Triangulation3(unit.tri)
     width = unit.tri.size()
@@ -277,6 +323,9 @@ def separate_socket_cuts(length, count):
     assert merged.isValid() and merged.isOrientable()
     assert merged.boundaryComponent(0).eulerChar() == 2 - 2 * (count-1)
     faces = list(unit.facets())
+    if all_roots:
+        return (all_source_roots(unit, merged, sides, width, across, length, count),
+                return_source_prisms(unit, donor, sides, width, length, count))
     tests = 0
     for choices in product(range(2 * length), repeat=count):
         divided = R.Triangulation3(merged)
@@ -308,6 +357,45 @@ def separate_socket_cuts(length, count):
     return tests
 
 
+def all_source_roots(unit, merged, sides, width, across, length, count):
+    # The native unit inputs have a star of source chambers. Every leaf is
+    # also tried as the root, changing which fan remains glued at its edge.
+    faces = list(unit.facets())
+    results = 0
+    for choices in product(range(length), repeat=count):
+        for root in range(-1, count):
+            divided = R.Triangulation3(merged)
+            for i, x in enumerate(choices):
+                selected = ('UVz', 'UzL', 'AUL') if i == root else ('UAt', 'UtQ', 'UVQ')
+                for key in selected:
+                    k, side, _ = sides[frozenset(key)]
+                    divided.tetrahedron(i * width + k).unjoin(side)
+                for a, b in [('A', 'U'), ('U', 'V')]:
+                    k, face = next((k, j) for k, j, names in faces if names == {a, b, x})
+                    divided.tetrahedron(i * width + k).unjoin(face)
+            pieces = divided.triangulateComponents()
+            assert divided.isValid() and len(pieces) == 2 and all(piece.isBall() for piece in pieces)
+            for i, x in enumerate(choices):
+                start = width * i
+                for a, b in [('A', 'U'), ('U', 'V')]:
+                    def stock_edges(side, site):
+                        return {divided.tetrahedron(start + side*across + k).edge(
+                                    cell.index(a), cell.index(b)).index()
+                                for k, cell in enumerate(unit.cells)
+                                if a in cell and b in cell and site in cell}
+                    other = set.union(*(stock_edges(1, j) for j in range(length)))
+                    assert len(other) == 1
+                    cut = stock_edges(0, x)
+                    assert len(cut) == 2 and other <= cut
+                    for j in range(length):
+                        if j == x:
+                            continue
+                        occurs_with_other_donor = (j < x) if i == root else (j > x)
+                        assert stock_edges(0, j) == (other if occurs_with_other_donor else cut-other)
+            results += 1
+    return results
+
+
 if __name__ == '__main__':
     for length in (1, 2, 4, 8, 20):
         ball = build_and_check(length)
@@ -316,3 +404,5 @@ if __name__ == '__main__':
         print(f'{length} interior stations, {ball.tri.size()} tetrahedra, '
               f'{direct} direct and {reflected} reflected cuts')
     print(f'{separate_socket_cuts(2, 3)} independent rank vectors on three reflected sockets')
+    roots, returns = separate_socket_cuts(3, 3, True)
+    print(f'{roots} one-source tests with rooted dual trees and {returns} full source-prism returns')

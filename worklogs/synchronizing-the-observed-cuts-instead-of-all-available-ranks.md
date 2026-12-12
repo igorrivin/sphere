@@ -1,0 +1,36 @@
+# Couple the actual marked cut systems after choosing the ranks
+
+Two independent sets of rank choices supply enough entropy to synchronize both the numerical ranks and the observed cut topology. One only needs information about the cuts actually made. In particular a construction may use rank-dependent paths and may permit intersections in its *boundary records*, while keeping the cutting disks pairwise disjoint in each individual donor.
+
+Use a ball with \(h\) disjoint sockets and the two-donor [disk cutting construction](choosing-socket-registrations-for-two-dual-trees.md). Suppose each slot has the same length and offers \(w\) numerical ranks independently of all the other slots, for every input in the distribution. The order and meaning of the ranks must agree between sockets that will be paired. The actual disks chosen in each input must be disjoint and proper. Keep enough data from this one observation to identify its sockets, the dual tree of cut components, and the side roles of each socket. Include any required sibling pairs and endpoint matching restrictions. An isomorphism of the observations must allow gluing corresponding opposite halves of the dual trees, retaining the required registration. This is a condition on the available socket homeomorphisms.
+
+For example mark on the boundary sphere just the \(h\) cut circles and their participants, the bounded socket features, and arcs specifying the required sibling pairs. Subdivide any transverse crossings of these **diagram arcs** and distinguish their continuations. With \(R\) extra intersections or explicitly required breakpoints, the unnumbered diagram costs \(O(h+R)\) bits if it has otherwise linear size after suppressing unmarked bivalent points. Disconnected nesting can be recorded by augmenting the diagram to a connected plane map and marking the added edges. The elementary plane-map tree-and-chords code is described in the [socket registration proof](choosing-socket-registrations-for-two-dual-trees.md). A transverse crossing used only to record a relation on the boundary does not require an intersection of the two actual page disks. Alternatively one can supply any other faithful type with this entropy bound. Arbitrary additional numbering of \(h\) independently specified slots would need its own price.
+
+Let \(D\) be a random *material donor state*, possibly already constructed by the same procedure. Use a canonical enumeration of its sockets when sampling its rank vector \(r\), so \(H(D,r)=H(D)+h\log w\). Mark each socket of its observed diagram by the numerical rank actually used there. Call the resulting type \(T\). A rooted or canonically coded representative of the uncoloured diagram gives a storage order for these ranks. If it has automorphisms use a canonical representative among the compatible colourings. Thus
+\[
+                 H(T)\le h\log w+O(h+\mathbb E R).
+\]
+There is no requirement that the uncoloured diagram be independent of the ranks. To justify the expected bound, the planar part has a self-delimiting description with length linear in its size, and the ranks take at most \(h\lceil\log_2 w\rceil\) further bits.
+
+Sample \(T\) with its original law, then sample two copies of \((D,r)\) independently conditional on that common type. This preserves both marginals. Since the type is computed from an augmented state, the entropy of the resulting ordered pair is exactly
+\[
+          2H(D,r)-H(T)\ \ge\ 2H(D)+h\log w-O(h+\mathbb E R).
+\]
+Choose a matching isomorphism by a fixed rule on the two realized marked diagrams. The pairing is permitted to depend on the ranks. Corresponding ranks are equal and the two dual trees with side roles match. Opposite endpoint registration gives two balls as the two components of the bipartite double cover of the common tree. Joining an equal-length prefix of one input to the equal-rank complementary suffix of the other makes every output slot the original common length. A fixed equal loss on both outputs also preserves length uniformity from one level to the next. One must still show how the two balls return a single donor with recoverable data; the entropy identity does not encode an unrecorded slot permutation for free.
+
+More quantitatively suppose the output state of a width-\(h\) merger determines the ordered augmented inputs with conditional entropy at most \(h k+O(\log(2+n))\) nats at size \(n\). Then the state entropy satisfies
+\[
+          H(D_{\rm next})\ge 2H(D)+h(\log w-k)-O(h+\mathbb E R+\log(2+n)).
+\]
+This statement is about actual donor states and does not require an inverse to identify indistinguishable histories of those states. If only the matching permutation is remembered by the forward algorithm, its unresolved entropy is part of \(hk\) in this inequality.
+
+For instance take a seed of size \(O(L)\) with one length-\(L\) slot and run \(a=\Theta(L)\) ordinary doublings, keeping the lengths above \(L/2\) by a bounded fixed loss if necessary. With \(K=2^a\) seeds, each level contributes exactly \(K/2\) paired slots over the hierarchy, including when donors are coupled. If a uniformly bounded number of extra tetrahedra per slot and \(O(h+\log(2+n))\) inverse nats suffice, then \(\mathbb E R=o(h\log w)\) is enough for an unbounded log-count per tetrahedron whenever \(w\to\infty\). More generally one may pay \(o(\log w)\) in each of graph complexity, tetrahedra and inverse bits per slot. Summing the state inequality and using the size and role-forgetting argument in the [single-scale count](many-rounds-of-transfers-from-a-short-terminal-band.md) proves this claim. With bounded geometric cost and \(w\) a fixed positive power of \(L\), the conditional lower bound is \(\log S_N=\Omega(N\log\log N)\) along a sequence of sizes. The disk topology of one observation and the renewal of its triangulated charts are distinct requirements.
+
+## Expected tetrahedron cost suffices for the growth dichotomy
+
+The volume bound in the unbounded-rate conclusion can also be an expectation. Let \(X\) be the material output with finite simplex roles, let \(V\) be its random number of tetrahedra, and put \(m=\mathbb EV\). For any proposed uniform base \(B\) on the sizes in the support, conditioning on \(V\) gives
+\[
+       H(X)\le H(V)+m(\log B+C),
+       \qquad H(V)\le 1+\log(1+m).
+\]
+The first bound counts at most \(e^{Cv} S_v\) marked outputs at each size \(v\) and assumes \(S_v\le B^v\) there. For the second, compare the law of \(V\) with the geometric law on the nonnegative integers of the same mean and use nonnegative relative entropy. Thus arbitrarily large ratios \(H(X)/m\) force an unbounded log-count per tetrahedron, regardless of the tail of the output sizes. This argument requires a genuine finite-role output; a separately numbered collection of \(h\) slots whose labels are not physically recovered would require its own charge. Expected local flag costs can be bounded by \(\mathbb E\log(2+n)\le\log(2+\mathbb E n)\). For the quantitative double-log conclusion it is enough in addition to have a crude deterministic size ceiling \((KL)^{O(1)}\); all sizes in its support then satisfy \(\log\log V\le\log\log(KL)+O(1)\). Without such a tail or support estimate the argument states the qualitative unbounded-rate conclusion.

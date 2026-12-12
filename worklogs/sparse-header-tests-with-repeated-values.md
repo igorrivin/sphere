@@ -1,0 +1,45 @@
+# Sparse header tests need only the observed longitude returns
+
+One can retain a sparse part of every permutation row of the knot source, complete every row deterministically, and cut the compulsory filler sites to singletons. This gives an input with actual full permutation rows and many fewer geometric returns. A single known permutation of the header labels in each column accommodates any joint stock of sparse markings. The counting penalty depends on the number of *different* co-occurrences of labels, even if some local labels are observed at many different times.
+
+## A collision estimate for arbitrary joint markings
+
+In one group fix \(d\) columns and \(d\) real values. Choose which columns are observed at each time. In each column the material word labels every observed site by a header in \([d]\); a header may be used repeatedly. Given a particular joint word \(P\), build a simple graph \(G_P\) on the column–header pairs \((a,h)\). For each time put a clique on the pairs read at its observed sites. Ignore repeated copies of each edge. Write \(m_P=|E(G_P)|\) and \(\Delta_P\) for the maximum degree.
+
+If \(\Delta_P\le d/32\), independent uniform permutations \(\rho_a:[d]\to[d]\) of the header values make every observed row injective with probability at least
+\[
+                           \exp(-4m_P/d).
+\]
+Consequently for any joint stock \(\mathcal F\) obeying this degree condition, some fixed table admits at least \(\sum_{P\in\mathcal F}\exp(-4m_P/d)\) members. The same table works in every independent copy of the group. Arbitrary fixed nonnegative weights can multiply the summands at both ends of the expectation. In particular a large number of repeated observations of the same co-occurrences costs nothing further in compatibility.
+
+For the proof, for every edge \(vw\) and possible common value \(y\), forbid the event that both endpoints receive \(y\). Its probability is \(1/d^2\). Connect two such events if any column prescriptions conflict, meaning one header has two different values or one value has two different headers. This is a negative dependency graph. To see this for an event \(A\), force each of its two prescriptions by transposing its desired value with the value currently at its header, independently in its two columns. Uniform permutations are thereby changed into uniform permutations conditioned on \(A\). Any nonconflicting event that held before the switches still holds: a changed preexisting pair is inconsistent with the forced pair, and a satisfied forced pair needs no switch. Thus avoiding any family of nonneighbours is at most as probable after conditioning on \(A\) as before. Bayes' rule gives the required negative dependency. This is the random-injection form of the lopsided local lemma. [Lu and Székely, Theorem 1 and Lemma 3](https://people.math.sc.edu/lu/papers/randinj.pdf)
+
+At either endpoint of an event there are at most \((d-1)\Delta_P\) conflicting prescriptions at the same header, and at most \(d\Delta_P\) prescriptions for that value at other headers in that column. Hence the conflict degree is at most \(4d\Delta_P\). Put \(x=2/d^2\). For a nonempty conflict graph the hypothesis implies \(d\ge32\). Bernoulli's inequality gives \(x(1-x)^{4d\Delta_P}\ge x(1-8\Delta_P/d)\ge1/d^2\). The lopsided local lemma gives the avoidance probability at least \((1-x)^{d m_P}\ge\exp(-4m_P/d)\). If there are no co-occurrences, every table works.
+
+More generally fix a palette \(S_a\) and a uniformly random bijection from its material headers onto \(S_a\). Only common values in \(S_a\cap S_b\) give forbidden events on an edge between columns \(a,b\). Such an event has probability \(p=1/(|S_a||S_b|)\). The same forcing argument applies. If all its event probabilities satisfy \(p\le1/4\) and the sum of \(2p_B\) over conflicting events \(B\) at each event is at most \(1/2\), set \(x_B=2p_B\) in the local lemma. The retained fraction is at least \(\exp(-4\mu)\), where
+\[
+               \mu=\sum_{vw\in E(G_P)}
+                      \frac{|S_{a(v)}\cap S_{a(w)}|}
+                           {|S_{a(v)}|\,|S_{a(w)}|}.
+\]
+This last estimate concerns injectivity of the observed rows. A prescribed set of full permutation header rows for such a palette must also realize its public incidences. The full-palette construction below supplies those rows directly.
+
+## Full permutation rows and the sphere
+
+Use \(d\) known full header rows. In column \(a\), time \(h\) of these rows gives the value \(a+h\bmod d\), with residues local to the group. Place the headers in a physical order such that material header \(j\) has value \(\rho_a(j)\); only their columnwise numerical order has changed. For a compatible sampled row, fill the other columns in increasing column order with its unused values in increasing order. This produces full permutation rows and distinct compatible words give different completed inputs at their observed sites. The decoder knows the observed sites, the table and the filler convention.
+
+Physically take the genuine source with these full rows. Make one test per column for its headers and observed data. Make a separate singleton test for each filler site. Cut every cross-test identification in the [test-cut construction](cutting-knot-blocks-to-tests-with-sparse-identifications.md). The local class containing header \(j\) consists of that header and all observed occurrences of \(j\) in that column. A material forest for those classes supplies its entire collection of local returns. Each filler socket allots no handle to the remaining graph, including if its true value appeared many times at other tests. With \(s\) observed data sites there are exactly \(s\) remaining handles: each local class contributes its size minus one. The class-tree contour and its peripheral chain kill them by the leaf-sphere meridian and longitude relations. The sphere records the observed words and hence the *entire* chosen full array. This accounts for hidden original sites at one linear initialization charge per site. The same header table is shared over arbitrarily many groups. A physical copy can reorder all their headers for \(O(bd^2+d^2\log(2+d))\) total tetrahedra across \(b\) groups, using the [cabled table and rectangular transposes](latin-time-masks-for-fixed-knot-markings.md#tetrahedra-including-a-material-change-of-time-order).
+
+## A thin source with arbitrarily selected header subsets
+
+Take \(d\) data times and choose a cyclic \(k\)-regular incidence pattern: at time \(t\) observe columns \(t,t+1,\ldots,t+k-1\bmod d\). Use distinct local headers at the \(k\) samples of each column. The local graph is a disjoint union of \(d\) cliques of size \(k\) on the used sites, together with isolates, whatever the chosen injections. For \(k-1\le d/32\), the penalty in log multiplicity is at most \(2k(k-1)\).
+
+Let \(\mathcal A\subseteq(S_k)^d\) be **any joint stock** whose rank orders have a common volume bound \(V\) for a relative ball carrying the actual \(dk\) arcs. In each column independently select an arbitrary \(k\)-subset of the \(d\) header sites. Match the inputs to these selected outputs in their sorted ranks as specified by \(\mathcal A\). A stable binary partition exposes the selected and unselected sites in their original relative orders, with linear cost per column. Equivalently, one disk of noncrossing order-preserving strips joins the selected feet to the ordered end of the local port, charging all \(d\) aperture sites. These selectors for all columns can be attached jointly to the ordered ends of the supplied ball. In one group, initialization, selectors and the sparse return fillings cost \(O(d^2+V)\). After averaging there are at least
+\[
+            |\mathcal A|\binom{d}{k}^{d}\exp[-2k(k-1)]
+\]
+distinct filled **marked** sphere records with the same mask table. The cyclic pattern determines which sites were observed without further labels. Independent groups multiply this count. Forgetting a fixed palette costs at most exponential ambiguity in the final tetrahedron count, and one can select a size by pigeonhole.
+
+For \(k=\lceil d\log^*d/\log d\rceil\), the full rank stock yields at least \(\exp(dk\log d-O(k^2))=\exp((1+o(1))d^2\log^*d)\) compatible inputs per group. Indeed \(\log(d)_k=k\log d-O(k^2/d)\). Only the \(dk\) observed returns remain, versus \(d^2\) across full columns. A generic rank port costs \(V=O(dk\log(2+k))\). An \(O(d^2)\) joint rank port on a stock with \(\log|\mathcal A|=\Omega(d^2\log^*d)\) would preserve the iterated-log gain in actual size, for instance with \(b\) polynomial in \(d\) absorbing the one-time public table. The known generic realization still spends the desired surplus on the ranks of the selected sites.
+
+The [exact checker](verify_sparse_header_tests.py) tests the action of the masks and deterministic row completion on small, arbitrary observed sets, including repeated header labels. It also verifies the conflict-event forcing coupling and the survival estimate on a sparse pattern at order 64 by a derangement count.

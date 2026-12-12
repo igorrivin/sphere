@@ -1,11 +1,11 @@
 """Check the original carrier and both copies of a split station after two shellings."""
 
 from collections import defaultdict, deque
-from itertools import combinations, pairwise
+from itertools import combinations, pairwise, product
 
 from regina import engine as R
 
-from verify_independent_book_page_cuts import assemble_cells
+from verify_independent_book_page_cuts import add_boundary_prism, assemble_cells
 from verify_local_meridian_fan_edits import join
 
 
@@ -138,12 +138,11 @@ def cut_two_donors(ball, length):
     return 2 * length
 
 
-def check_reflected_gluing(ball, length):
+def socket_faces(ball):
     # The symbols in each face role refer to true vertices at the end hexagon.
     roles = {frozenset(raw): actual for raw, actual in
              [('UVz', 'UVz'), ('Uzy', 'UzL'), ('AUy', 'AUL'),
               ('UAt', 'UAt'), ('Uty', 'UtQ'), ('UVy', 'UVQ')]}
-    swap = {'A': 'A', 'U': 'U', 'V': 'V', 'z': 'Q', 'Q': 'z', 'L': 't', 't': 'L'}
     sides = {}
     for i, j, raw in ball.facets(boundary_only=True):
         if raw in roles:
@@ -153,15 +152,25 @@ def check_reflected_gluing(ball, length):
             if 'y' in names:
                 names[names.index('y')] = 'L' if 'L' in true_names else 'Q'
             sides[true_names] = i, j, names
-    merged = R.Triangulation3(ball.tri)
-    offset = merged.size()
-    merged.insertTriangulation(ball.tri)
+    return sides
+
+
+def reflect_sockets(merged, sides, first, second):
+    swap = {'A': 'A', 'U': 'U', 'V': 'V', 'z': 'Q', 'Q': 'z', 'L': 't', 't': 'L'}
     for key, (i, j, names) in sides.items():
         target = frozenset(swap[v] for v in key)
         k, opposite, other = sides[target]
         reflected = tuple(swap.get(v, 'outside') for v in names)
-        join((merged.tetrahedron(i), reflected, j),
-             (merged.tetrahedron(k + offset), other, opposite))
+        join((merged.tetrahedron(i + first), reflected, j),
+             (merged.tetrahedron(k + second), other, opposite))
+
+
+def check_reflected_gluing(ball, length):
+    sides = socket_faces(ball)
+    merged = R.Triangulation3(ball.tri)
+    offset = merged.size()
+    merged.insertTriangulation(ball.tri)
+    reflect_sockets(merged, sides, 0, offset)
     assert merged.isValid() and merged.isBall()
     all_faces = list(ball.facets())
     for shift in (0, offset):
@@ -200,7 +209,7 @@ def check_reflected_gluing(ball, length):
     return 2 * length
 
 
-def check(length):
+def build_and_check(length):
     # length ordinary sites strictly between the cone vertex and z.
     line = ['C', *range(length), 'z', 'y']
     cells = [('C', 'R', a, b) for a, b in pairwise(('A', 'U', 'V', 'D', 'A'))]
@@ -242,9 +251,68 @@ def check(length):
     z, = vertices['z']
     assert link_distance(ball, 'U', z, right, set()) == 2
     assert link_distance(ball, 'U', z, right, {'V', 'A'}) == length + 3
-    return ball.tri.size(), cut_two_donors(ball, length), check_reflected_gluing(ball, length)
+    return ball
+
+
+def separate_socket_cuts(length, count):
+    unit = build_and_check(length)
+    donor = R.Triangulation3(unit.tri)
+    width = unit.tri.size()
+    # Boundary-connect the separate local charts away from their moving pages.
+    for _ in range(1, count):
+        donor.insertTriangulation(unit.tri)
+    def window(names, start):
+        key = frozenset(names)
+        (i, j), = [(i, j) for i, j, face in unit.facets(boundary_only=True) if face == key]
+        return i + start, j, tuple(unit.cells[i].index(label) for label in names)
+    for i in range(1, count):
+        add_boundary_prism(donor, window('ACD', (i-1) * width), window('VCD', i * width))
+    assert donor.isBall()
+    merged = R.Triangulation3(donor)
+    across = donor.size()
+    merged.insertTriangulation(donor)
+    sides = socket_faces(unit)
+    for i in range(count):
+        reflect_sockets(merged, sides, i * width, across + i * width)
+    assert merged.isValid() and merged.isOrientable()
+    assert merged.boundaryComponent(0).eulerChar() == 2 - 2 * (count-1)
+    faces = list(unit.facets())
+    tests = 0
+    for choices in product(range(2 * length), repeat=count):
+        divided = R.Triangulation3(merged)
+        for i, value in enumerate(choices):
+            source, site = divmod(value, length)
+            start = i * width + source * across
+            for key in ('UAt', 'UtQ', 'UVQ'):
+                j, k, _ = sides[frozenset(key)]
+                divided.tetrahedron(start + j).unjoin(k)
+            for a, b in [('A', 'U'), ('U', 'V')]:
+                j, k = next((j, k) for j, k, f in faces if f == {a, b, site})
+                divided.tetrahedron(start + j).unjoin(k)
+        pieces = divided.triangulateComponents()
+        assert divided.isValid() and len(pieces) == 2 and all(piece.isBall() for piece in pieces)
+        first = divided.tetrahedron(0).component().index()
+        for i, value in enumerate(choices):
+            source, site = divmod(value, length)
+            for side in range(2):
+                for j in range(length):
+                    actual = {divided.tetrahedron(i * width + across * side + k).component().index()
+                              for k, names in enumerate(unit.cells) if j in names}
+                    if side == source and j == site:
+                        assert actual == {0, 1}
+                    elif side == source and j > site:
+                        assert actual == {first if 1-side == 0 else 1-first}
+                    else:
+                        assert actual == {first if side == 0 else 1-first}
+        tests += 1
+    return tests
 
 
 if __name__ == '__main__':
-    sizes = [(length, check(length)) for length in (1, 2, 4, 8, 20)]
-    print(f'Original carrier edges, staggered end, two station copies and link distances verified: {sizes}')
+    for length in (1, 2, 4, 8, 20):
+        ball = build_and_check(length)
+        direct = cut_two_donors(ball, length)
+        reflected = check_reflected_gluing(ball, length)
+        print(f'{length} interior stations, {ball.tri.size()} tetrahedra, '
+              f'{direct} direct and {reflected} reflected cuts')
+    print(f'{separate_socket_cuts(2, 3)} independent rank vectors on three reflected sockets')

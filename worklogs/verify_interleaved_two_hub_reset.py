@@ -62,7 +62,7 @@ def subset_split(t, ports, who):
     return centre, donors
 
 
-def occurrence_split(t, ports, who, face_frames=None):
+def occurrence_split(t, ports, who, face_frames=None, *, require_sphere=True):
     """Cap any connected cut graph, using actual boundary radial components.
 
     Unlike subset_split, the two radial pairings need not coincide.  The
@@ -105,7 +105,9 @@ def occurrence_split(t, ports, who, face_frames=None):
             attach(t, (pair[0], facet), (pair[1], facet), range(4))
     centres = {(j, 3) for pair in cap_pairs for j in pair}
     assert len({point(t, *x) for x in centres}) == 1
-    assert t.isValid() and t.isSphere()
+    assert t.isValid()
+    if require_sphere:
+        assert t.isSphere()
     return cap_pairs[0][0], 3
 
 

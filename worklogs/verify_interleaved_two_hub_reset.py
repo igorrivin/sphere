@@ -129,18 +129,20 @@ def star_split_by_pillows(t, ports, who):
     return w
 
 
-def archive_edge_star(t, u, w, diagonal_ends=None, private_info=None):
+def archive_edge_star(t, u, w, diagonal_ends=None, private_info=None, *,
+                      axis_ref=None, fan_radial=None):
     """Replace the parameter (Uw)*cycle by U*polygon + w*polygon.
 
     Every old boundary face map is copied, including pairings between
     two boundary occurrences of the removed star itself.
     """
-    axis = pick_edge(t, point(t, *u), point(t, *w))
+    axis = axis_ref if axis_ref is not None else pick_edge(t, point(t, *u), point(t, *w))
     edge = ed(t, *axis)
     first = edge.embedding(0)
     i = first.simplex().index()
-    u_corner = next(j for j in range(4) if point(t, i, j) == point(t, *u))
-    w_corner = next(j for j in range(4) if point(t, i, j) == point(t, *w))
+    axis_corners = [first.vertices()[0], first.vertices()[1]]
+    u_corner, = [j for j in axis_corners if point(t, i, j) == point(t, *u)]
+    w_corner, = [j for j in axis_corners if point(t, i, j) == point(t, *w)]
     a, b = [j for j in range(4) if j not in (u_corner, w_corner)]
     cycle = []
     while True:
@@ -163,7 +165,13 @@ def archive_edge_star(t, u, w, diagonal_ends=None, private_info=None):
             survivors[tet.index()] = out.size()
             out.newTetrahedron()
     if diagonal_ends is None:
-        triangles = [(0, j, j+1) for j in range(1, n-1)]
+        centre = 0
+        if fan_radial is not None:
+            radial = ed(t, *fan_radial).index()
+            centre, = [j for j, (old, frame) in enumerate(cycle)
+                       if ed(t, old, frame[0], frame[2]).index() == radial]
+        triangles = [(centre, (centre+j) % n, (centre+j+1) % n)
+                     for j in range(1, n-1)]
     else:
         radial_ids = [ed(t, *ref).index() for ref in diagonal_ends]
         positions = []

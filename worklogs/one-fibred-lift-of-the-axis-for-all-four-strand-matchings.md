@@ -2,6 +2,8 @@
 
 Every degree-\(D=3M\) matching in the [four-strand sphere-cover family](induced-matchings-in-a-five-strand-sphere-cover-clock.md) can be retained in a sphere cover in which the entire inverse image of the braid axis is **one fibred knot**. The degree stays \(D\). One additional branch value and a fixed braid word work for all matchings at once. The extra return consists of disjoint positive Hopf stabilizations, all supported in a single reference collar of total size \(O(D)\). In particular the coefficient of \(M\log M\) in the original single-block logarithmic cover count is retained. A second family below needs only one new transposition at arbitrary degrees over each fixed target.
 
+A [construction using equal permutation products](full-cycle-lifts-from-equal-permutation-products.md) achieves \(\exp(M\log M-O(M\sqrt{\log M}))\) inequivalent covers with just one new transposition on infinitely many single-block sizes. It also works in unbounded degrees over each fixed target.
+
 ## The boundary cycles specify which stabilizations to add
 
 Write \(M=np\), with \(p\) blocks of odd period \(n\). The \(2M\) central sheets are \(L_x,R_x\), alternating around the long cycle \(C\), and each \(L_x\) has a private leaf. The calibration involution \(Z\) exchanges each \(L_x\) with its leaf. The matching \(X\) exchanges \(L_x\) with \(R_{\pi(x)}\). With the displayed old branch order the based page-boundary product is \(B=ZXC\), since \(A_0 H=C\). Let \(\tau(x)=x+1\) on the bank of \(M\) sites. The actions of \(XC\) on the two shores are \(\pi^{-1}\) and \(\pi\tau\), respectively. Left multiplication by \(Z\) inserts each old singleton leaf into the cycle visiting its even site. Thus

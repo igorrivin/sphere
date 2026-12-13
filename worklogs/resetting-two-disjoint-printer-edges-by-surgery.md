@@ -1,0 +1,45 @@
+# Resetting two disjoint printer edges in a sphere
+
+Start with $C_4*C_n$, where the four-cycle has consecutive vertices $O,W,x,y$. Use $OW$ and $xy$ as the two working edges. Source and target occupy two disjoint long-polygon edges $UK$ and $GH$. One can print between arbitrary such blocks, restore both working edges, and return to $S^3$ at bounded cost. In particular the geometric cost and the sphere requirement admit arbitrary one-use permutations. The proof below counts executable programs. Reading their pairing from the resulting spheres is a separate requirement.
+
+## The reset
+
+Insert the ordinary two-tetrahedron pillow across $OWU,OWG$, producing the true edge $UG$. Independently insert a pillow across $xyK,xyH$, producing $KH$. Write $R$ for the bigon formed by the two $OW$ daughters and $S$ for that formed by the two $xy$ daughters. The two $OWU$ wing faces give an embedded spanning disk $D_R$; the two $xyK$ wing faces give an embedded spanning disk $D_S$. The two disks have disjoint vertex sets and hence are disjoint. The four material edges
+$$
+J=U-G-H-K-U
+$$
+form an embedded circle. It meets $D_R$ once at $U$. In the link of $U$, the two $OWU$ arcs bound the disk of the two pillow sectors containing the $UG$ direction. The old $UK$ direction is outside. Thus the intersection is geometrically transverse in PL local coordinates. The same link check at $K$ proves that $J$ meets $D_S$ once. These are their only intersections.
+
+Remove small open disks around the intersections in $D_R,D_S$. Join their new boundary circles by the lateral annulus of a narrow regular neighborhood of the $UK$ subarc of $J$, with those disks as end caps. The result is a two-sided embedded annulus $A$ with boundary $R\sqcup S$ and interior disjoint from $J$. The construction is local at $UK$ apart from the portions of the original two wing disks that it retains.
+
+Slit on $A$ and apply the [annular reflection construction](folding-two-rail-pairs-on-a-framed-annulus.md) with *two bigons* for its rims. The standard chart only needs a quadrilateral on each side of its pair of seams, since each boundary circle has two vertices. The reflection fixes $O,W,x,y$. It identifies the two edges of $R$ and independently the two edges of $S$. The surgery slope is a parallel of the annulus core. The parallel has coefficient zero because its two boundary parallels $R,S$ have linking number zero. The core is isotopic to $R$, an unknot. This gives $S^1\times S^2$.
+
+The surviving $J$ has a geometric dual sphere. Indeed the annular isotopy from the core to $R$ misses $J$, and $D_R$ met $J$ once. Puncture this disk on the surgery tube about the unknot, then cap it with the meridian of the zero filling. This produces a sphere meeting $J$ once. Excise a small tube of $J$ and fill it along any slope intersecting its meridian once. To check the result, the meridian of $J$ already bounds the dual sphere punctured at $J$ in the exterior. Van Kampen therefore gives the exterior group $\mathbb Z$. A parallel of $J$ generates this group by the single intersection with the dual sphere. The indicated filling kills that generator. The closed orientable result is $S^3$ by the Poincaré theorem. This second surgery misses the two restored working edges.
+
+## Relative cost and repetition
+
+Use fresh two-vertex blocks with buffers of at least two unused polygon vertices between consecutive blocks. Each of $U,K,G,H$ initially has bounded degree, independent of $n$. The entire local stars of those four vertices consist of a bounded number of original tetrahedra and the four pillow tetrahedra. The punctures, the tube on $UK$, and a small regular neighborhood of $J$ can all be installed there. Along $R,S$ the annular chart attaches to the existing unaltered edge occurrences. It requires no subdivision of those high-degree edges. More explicitly, retain the old triangulations on the frontier except for the prescribed chart along the already triangulated rims. Triangulate the fixed local PL pieces relative to that frontier, cut the annulus, and install the two standard transitions. The neighborhood of $J$ is disjoint from the slit and has a bounded torus triangulation. A product framing of this local tube supplies a slope meeting its meridian once at bounded cost. There are finitely many local charts, independently of the separation of the blocks and of the lengths of the old sectors around $OW,xy$.
+
+Future buffered blocks have no old tetrahedron in these local stars and acquire no incident new tetrahedra. Their original triangles over each working edge remain available. Each of those edges is again single. Thus the local topology and bounded-cost construction repeat for any bijection of $m$ fresh source and target blocks with $O(m)$ tetrahedra overall. The separate $Wx$ edge can retain untouched guard facets outside the buffers: the two surgeries and all face identifications avoid its relative interior.
+
+## The reading at the slit
+
+The cyclic order of remote guards and the relation that paired two guards play different roles. In particular the original polygon with the material print $UG$ cannot be kept disjoint from $A$. Take the cycle $C$ made of $UG$ and that old polygon return from $G$ to $U$ which avoids $K$. Its intersection with $D_R$ is one, by the same link calculation at $U$. It avoids $D_S$. Consequently
+$$
+\operatorname{lk}(C,R)-\operatorname{lk}(C,S)\equiv 1\pmod 2.
+$$
+The boundary of $A$ is $R+S$ modulo two. Thus $C$ meets $A$ oddly. This obstruction holds for every replacement annulus with the same two rims and every representative of $C$ isotopic off the rims.
+
+For the specified tube one can see the interrupted route locally. At $U$ the tube leaves through the old $UK$ side of $D_R$. The printed $UG$ side continues into the tube interior, while an old return arm going out of that neighborhood on the $UK$ side passes to the other shore. The analogous statement holds at $K$. The standard transition on one bank has its own cone apex. The two transition banks have separate tetrahedra, and the reflection on either standard chart pairs it to itself. A marked path through one cone does not by itself pair that cone with the cone on the other bank. An inverse based on such a path must specify its crossing or identify the bank pair by other surviving data. These observations rule out the direct disjoint-polygon reading. They give no multiplicity estimate for all possible readings of the outputs.
+
+## What a private third rim adds
+
+There is a local variant in which the two banks share a private material interval. On the standard annular chart take a small reflection-invariant disk $B$ centered on an interior point of a fixed arc. Remove its interior from the surface to be slit. Use the same reflection on the resulting pair of pants; in particular it exchanges the two arcs of the new rim $T=\partial B$. The unchanged disk at the hole in the original surface now appears as
+$$
+\Sigma=B/(z\sim\tau z\quad\text{for } z\in\partial B).
+$$
+It is a sphere: two half-disks along the fixed diameter are glued along their complete boundaries. The quotient of $T$ is an interval shared by both banks. The local two-sidedness can also be seen before regluing, by taking one copy of the disk in each bank and keeping their normal sides distinct. The reflection preserves those normal sides.
+
+Cutting on $\Sigma$ and capping the two copies restores the ordinary annular fold. This is a local assertion in the symmetric disk chart. For the ordinary fold, each half of a small ball meeting the annulus in $B$ folds its flat face to itself by reflection in a diameter. The result on each side is a ball (in normal two-dimensional coordinates it is a half-plane with opposite points of its boundary identified). The punctured chart replaces their two interiors by the neck between their spherical boundaries; capping puts back those balls. In a connected closed ambient manifold this is one additional $S^1\times S^2$ summand. In the present construction the ordinary fold first gives $S^1\times S^2$, so the punctured result is $\#^2(S^1\times S^2)$ before filling $J$. The fiber of the chosen chart is disjoint from $J$ and its tube. Thus adding the neck commutes with the filling of $J$ in the ordinary fold. That filling leaves the private additional summand.
+
+A path through the private interval can genuinely identify two bank packets. If its endpoints also have an external return avoiding the neck, the resulting closed cycle meets $\Sigma$ oddly. No isotopy of the belt sphere can make it disjoint from that entire cycle. To kill the new generator by an integral filling while retaining the interval, a geometric dual to $\Sigma$ needs a route back between the old banks. With $q$ such punctures there are $q$ belt spheres. Any local loop traveling back and forth between two otherwise separate bank regions crosses the collection of necks an even number of times. Its mod-two intersection vector lies in the even-sum subspace of dimension $q-1$. This is a parity constraint on a proposed local cancellation; it does not exclude return routes elsewhere in the triangulation.

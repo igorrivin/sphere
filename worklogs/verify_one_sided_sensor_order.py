@@ -43,9 +43,80 @@ def read_circle(tri, axis, flags):
     return result
 
 
-def run(permutation):
+def verify_split_spent(tri, table, spent, f1, c, s, d, w, x):
+    """Build both pillows on consecutive halves of the spent axis and check their sides."""
+    from verify_paired_hole_cap_union import split_native
+
+    axis = table.edge_id(spent, 1, 5)
+    images = {}
+    mesh, _ = split_native(tri, tri.edge(axis), record_images=images)
+    refs = {}
+    for index, children in images.items():
+        original = tri.tetrahedron(index)
+        for child, corners in children:
+            for k, corner in enumerate(corners):
+                name = x if corner == 4 else table.names[original.vertex(corner).index()]
+                refs[name] = child.index(), k
+
+    def mapped_edge(flag):
+        cell, a, b = flag
+        child, corners = next((t, labels) for t, labels in images[cell] if a in labels and b in labels)
+        return child.edge(corners.index(a), corners.index(b)).index()
+
+    physical = FaceTable(mesh, refs)
+    for end, left, right in [(1, c, s), (5, d, w)]:
+        first, = physical.lookup((end, x, left))
+        second, = physical.lookup((end, x, right))
+        assert mesh.move02(*physical.site(first, end, x), *physical.site(second, end, x))
+        physical = FaceTable(mesh, refs)
+    c_face, = physical.lookup((x, 5, c))
+    s_face, = physical.lookup((x, 5, s))
+    top, = physical.lookup((x, c, s))
+    assert physical.edge_id(c_face, c, x) == physical.edge_id(top, c, x)
+    assert physical.edge_id(s_face, s, x) == physical.edge_id(top, s, x)
+    assert physical.edge_id(c_face, c, 5) == mapped_edge(face_rail(spent, c, 5))
+    assert physical.edge_id(s_face, s, 5) == mapped_edge(f1)
+    daughters = {physical.edge_id(f, x, 5) for f in (c_face, s_face)}
+    assert len(daughters) == 2
+    disk = physical.lookup((x, 5, d))
+    assert len(disk) == 2 and {physical.edge_id(f, x, 5) for f in disk} == daughters
+    for label in (x, 5):
+        assert len({physical.edge_id(f, label, d) for f in disk}) == 1
+
+    # The two disk faces cut the vertex link of D into sectors. Locate both readout edges.
+    blocked = {mesh.tetrahedron(f[0]).triangle(f[1]).index() for f in disk}
+    components = {}
+    for cell in mesh.tetrahedra():
+        roles = [physical.names[cell.vertex(k).index()] for k in range(4)]
+        if d not in roles or cell.index() in components:
+            continue
+        label = cell.index()
+        stack = [cell]
+        while stack:
+            current = stack.pop()
+            if current.index() in components:
+                continue
+            components[current.index()] = label
+            for k in range(4):
+                if physical.names[current.vertex(k).index()] != d and current.triangle(k).index() not in blocked:
+                    stack.append(current.adjacentTetrahedron(k))
+    assert len(set(components.values())) == 2
+
+    def sector(other):
+        edge, = edges_between(mesh, physical, d, other)
+        side, = {components[e.simplex().index()] for e in edge.embeddings()}
+        return side
+
+    assert sector(w) != sector(0)
+    assert len(edges_between(mesh, physical, 0, w)) == 1
+    assert mesh.isValid() and mesh.isClosed() and mesh.isSphere()
+    print(f'Spent degree {tri.edge(axis).degree()}, distinct Xv rails, marked D–W and q–D in opposite sectors.')
+
+
+def run(permutation, split_spent=None):
     n = len(permutation)
     assert n >= 2 and n % 2 == 0 and sorted(permutation) == list(range(n))
+    assert split_spent is None or 0 <= split_spent < n
     tri, refs, sites = two_direction_book(3 * n + 3)
     packet, fresh = ConnectorPacket(), count(-1, -1)
     pos = [0, 1, 2 * n + 2]
@@ -105,6 +176,10 @@ def run(permutation):
         printers.append(w)
         table = FaceTable(tri, refs)
         assert len(table.lookup((0, 5, w))) == 1
+        if i == split_spent:
+            spent = physical_face(tri, table, *other[:2])
+            verify_split_spent(tri, table, spent, axes[0], c, s, sites[pos[1]], w, next(fresh))
+            return
         for j, axis in enumerate(axes):
             f, = [f for f in table.lookup((5, s, w)) if table.edge_id(f, 5, s) == true_rail(tri, axis)]
             flags[j][f'W{i}'] = f[:2]
@@ -164,4 +239,6 @@ def run(permutation):
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('permutation', nargs='*', type=int, default=[3, 0, 2, 1])
-    run(parser.parse_args().permutation)
+    parser.add_argument('--split-spent', type=int, metavar='ROW', help='test the two-axis marking at this row')
+    args = parser.parse_args()
+    run(args.permutation, args.split_spent)

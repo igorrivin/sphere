@@ -39,19 +39,35 @@ def reflection_pairs(m):
     return result
 
 
-def branch_rows(m, choices):
+def grouped_branch_rows(m, groups, single_arm=False):
     # Rows are Z,B,A,X_0,... . Each simple ramification point has its own name.
     raw = [[(j, m+j) for j in range(m)],
            [(j, j+1) for j in range(1, m-1, 2)],
            [(j, j+1) for j in range(0, m-1, 2)]]
-    raw.extend([(a, 2*m+2*i), (b, 2*m+2*i+1)] for i, (a, b) in enumerate(choices))
+    next_leaf = 2*m
+    for pairs in groups:
+        arms = []
+        for u, v in pairs:
+            arms.append((u, next_leaf))
+            next_leaf += 1
+            if not single_arm:
+                arms.append((v, next_leaf))
+                next_leaf += 1
+        raw.append(arms)
     return [{pair: (colour, j) for j, pair in enumerate(pairs)}
             for colour, pairs in enumerate(raw)]
 
 
 def run_braid(m, choices):
-    size = 4*m
-    original = branch_rows(m, choices)
+    return run_grouped_braid(m, tuple((pair,) for pair in choices))
+
+
+def run_grouped_braid(m, groups, *, single_arm=False):
+    phase_count = len(groups)
+    check(1 <= phase_count <= m, "expected an initial segment of the reflections")
+    arms_per_test = 1 if single_arm else 2
+    size = 2*m + arms_per_test*sum(map(len, groups))
+    original = grouped_branch_rows(m, groups, single_arm)
     rows = original.copy()
     half_linkings = Counter()
     crossings = 0
@@ -87,6 +103,11 @@ def run_braid(m, choices):
             marks = [pt for row in (left, right) for (u, v), pt in row.items() if u in orbit]
             check(len(marks) == len(orbit)-1, "a local sheet component is not a tree")
             if len(marks) < 2:
+                if len(orbit) == 2 and turns % 2:
+                    # The odd power of this degree-two boundary is its deck swap.
+                    a, b = orbit
+                    check(len(marks) == 1 and boundary[a] == b and boundary[b] == a,
+                          "odd inactive two-sheet action was not the disk deck swap")
                 continue
             active_degrees.append(len(orbit))
             numerator = 2*turns
@@ -108,11 +129,11 @@ def run_braid(m, choices):
     # Transport Z over B,A and successively over each previous X, then sweep back.
     crossing(0, 1)
     crossing(1, 1)
-    for i in range(m):
-        twists(i+2, 18, [3, 3])
-        if i+1 < m:
+    for i in range(phase_count):
+        twists(i+2, 18, [3]*(arms_per_test*len(groups[i])))
+        if i+1 < phase_count:
             crossing(i+2, 1)
-    for j in reversed(range(m+1)):
+    for j in reversed(range(phase_count+1)):
         crossing(j, -1)
     check(rows == original, "the calibration changed a named ramification point")
 
@@ -123,8 +144,8 @@ def run_braid(m, choices):
     b = action(m, original[1])
     c_inverse = [b[a[j]] for j in range(m)]
     pullback = list(range(m))
-    selected_a = []
-    for i in range(m):
+    selected_a = {}
+    for i in range(phase_count):
         if i:
             for j in (i+1, i):
                 crossing(j, 1)
@@ -134,18 +155,23 @@ def run_braid(m, choices):
         current_a, current_x = rows[i+2:i+4]
         check(tuple(sorted(current_a)) == reflection[i], "wrong conjugated reflection")
         check(current_x == original[3+i], "the unvisited X basing was changed")
-        check(choices[i] in current_a, "requested pair is absent at its phase")
-        u, v = choices[i]
-        expected_point = original[2][edge(pullback[u], pullback[v])]
-        check(current_a[choices[i]] == expected_point, "the A point has the wrong ancestry")
-        selected_a.append(expected_point)
-        twists(i+2, 2, [4])
+        for j, (u, v) in enumerate(groups[i]):
+            pair = edge(u, v)
+            check(pair in current_a, "requested pair is absent at its phase")
+            expected_point = original[2][edge(pullback[u], pullback[v])]
+            check(current_a[pair] == expected_point, "the A point has the wrong ancestry")
+            selected_a[i, j] = expected_point
+        if single_arm:
+            twists(i+2, 3, [3]*len(groups[i]))
+        else:
+            twists(i+2, 2, [4]*len(groups[i]))
         pullback = [c_inverse[j] for j in pullback]
     for j in reversed(packet_moves):
         crossing(j, -1)
-    for _ in range(2*(m-1)):
+    for _ in range(2*(phase_count-1)):
         crossing(1, 1)
-    check(crossings == 50*m+28, "downstairs crossing count changed")
+    crossings_per_phase = 52 if single_arm else 50
+    check(crossings == crossings_per_phase*phase_count+28, "downstairs crossing count changed")
 
     # Close ramification trajectories by identifying the final and initial
     # points over each named transposition. Compute link values after closure.
@@ -153,12 +179,13 @@ def run_braid(m, choices):
     for colour, (old, new) in enumerate(zip(original, rows)):
         check(old.keys() == new.keys(), "the entire pure braid failed to lift")
         for pair, point in old.items():
-            if colour < 3:
+            if colour < 3 or single_arm:
                 check(new[pair] == point, "a stationary point moved")
                 component[point] = point
             else:
-                check(new[pair] != point, "a variable pair failed to exchange")
-                component[point] = (colour, 0)
+                j = point[1]
+                check(new[pair] == (colour, j ^ 1), "incorrect two-point orbit in a grouped fibre")
+                component[point] = (colour, j//2)
     matrix = Counter()
     for (x, y), weight in half_linkings.items():
         a, b = component[x], component[y]
@@ -171,15 +198,24 @@ def run_braid(m, choices):
         for (u, v), point in row.items():
             for x, y in combinations(((0, u), (0, v), point), 2):
                 expected[edge(x, y)] = 2
-    for i, (u, v) in enumerate(choices):
-        x = (3+i, 0)
-        expected[edge(x, (0, u))] = expected[edge(x, (0, v))] = 6
-        expected[edge(x, selected_a[i])] = 1
+    for i, pairs in enumerate(groups):
+        for j, (u, v) in enumerate(pairs):
+            x = (3+i, j)
+            expected[edge(x, (0, u))] = 6
+            if not single_arm:
+                expected[edge(x, (0, v))] = 6
+            expected[edge(x, selected_a[i, j])] = 1
     check(matrix == expected, "closed local rotations disagree with the prescribed matrix")
     return matrix, crossings
 
 
 def decode(matrix, m, rng):
+    grouped = decode_groups(matrix, m, rng)
+    check(all(len(pairs) == 1 for pairs in grouped), "expected one variable in each phase")
+    return tuple(pairs[0] for pairs in grouped)
+
+
+def decode_groups(matrix, m, rng):
     named = sorted({u for pair in matrix for u in pair})
     names = list(range(len(named)))
     rng.shuffle(names)
@@ -194,6 +230,8 @@ def decode(matrix, m, rng):
                  for w in neighbours[u][2] & neighbours[v][2]}
     check(len(triangles) == m-1, "wrong number of calibration triangles")
     adjacent = {t: [s for s in triangles if s != t and s & t] for t in triangles}
+    if all(neighbours[u][2] for u in names):
+        return ((),)*m
     answers = []
     for first in [t for t in triangles if len(adjacent[t]) == 1]:
         path = [first]
@@ -214,16 +252,15 @@ def decode(matrix, m, rng):
         core = [ends[0], *middle, ends[1]]
         core_index = {u: j for j, u in enumerate(core)}
         phase = {pair: i for i, pairs in enumerate(reflection_pairs(m)) for pair in pairs}
-        decoded = {}
+        decoded = defaultdict(list)
         for x in names:
             if neighbours[x][2]:
                 continue
             pair = tuple(sorted(core_index[u] for u in neighbours[x][6]))
             check(len(pair) == 2 and len(neighbours[x][1]) == 1, "bad variable component")
             i = phase[pair]
-            check(i not in decoded, "two variables in the same phase")
-            decoded[i] = pair
-        answers.append(tuple(decoded[i] for i in range(m)))
+            decoded[i].append(pair)
+        answers.append(tuple(tuple(sorted(decoded[i])) for i in range(m)))
     check(len(answers) == 1, "weight-one edges did not determine path orientation")
     return answers[0]
 

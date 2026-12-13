@@ -17,3 +17,16 @@ python3 worklogs/verify_double_folded_sensor_returns.py --census 4
 python3 worklogs/verify_double_folded_sensor_returns.py --recognise 2 0 3 1
 python3 worklogs/verify_double_folded_sensor_returns.py --restore-target --recognise 2 0 3 1
 ```
+
+## Linking after a direct edge from the receiver to the sensor
+
+There is a short way to make an actual edge $bs$ before trying to reunite the exterior working edges. The triangle $vWb$ of the target printer and the triangle $vWs$ at the target corner of the cap use the same physical $vW$. A pillow along that edge joins $b$ to $s$. The source pair of $GvW$ faces can still be folded. The two target $GvW$ faces then have the same $GW$ and different $vW$ edges. Together with the two new $vWb$ faces they make a four-triangle embedded disk $D$ whose boundary is the pair of exterior $Gv$ edges. This disk can itself be folded. It gives a mesh of $186m+126$ tetrahedra on the tested histories.
+
+The full material loop through the receiver gives a stronger test for other disks. Write $A_0$ for the sensor's initialization station. Take the four-edge closed curve $L=b,s,A_0,u,b$, using either of the two $A_0u$ edges in the fixture. Its four vertices are distinct. Its only intersection with $D$ is the interior vertex $b$. The directions $bs$ and $bu$ lie in different components of the link of $b$ cut along the two $vWb$ triangles. Consequently $L$ crosses $D$ once modulo two. In the ambient sphere the linking number of $L$ with the two exterior edges forming $\partial D$ is odd. Every spanning disk for that same exterior loop must meet $L$. This applies even to disks that leave the packet, if all four numerical edges of $L$ are to be protected. It permits changes to the receiver address or the sensor's original $A_0$ incidence.
+
+The verifier's `--sensor-edge` mode checks the four actual edges, the switch of sides at $b$, and validity of the four-triangle disk on every write. For $2,0,3,1$ the resulting 870-tetrahedron mesh is a recognised sphere. At degree three all six histories again have the same ordered-root table in this version.
+
+```sh
+python3 worklogs/verify_double_folded_sensor_returns.py --sensor-edge --recognise 2 0 3 1
+python3 worklogs/verify_double_folded_sensor_returns.py --sensor-edge --census 3
+```

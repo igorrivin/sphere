@@ -50,6 +50,12 @@ Suppose one sphere per input on the stated factorial stock gives, for \(j=1,\ldo
 \]
 Using \(s=\log(m/t)\), integrate on each interval \(2^{j-1}\le s\le2^j\). Monotonicity contributes at least \(cm/2\) per interval. Taking \(L=\lfloor\log^*m\rfloor\) for sufficiently large \(m\) yields \(a=\Omega(m\log^*m)\). The hypothesised rank times \(\log(m/t)\) is only of order \(m\) at each displayed scale. The simultaneous distribution of contacts across the scales supplies the growth. Each sphere may expose different edges and may contain linearly many irrelevant candidate edges. A single fixed window is also covered: \(r(w)\) independent contacts at temporal distance at most \(w\) contribute at least \(r(w)\log(m/w)\).
 
+## Combining relative contacts with known job positions
+
+A receiver can also compare an unknown source to a site whose chronological position is fixed by the protocol. This includes the latest low-to-high receipt when the low sources are processed in prescribed order. Permit edges from source \(v\) to a specified clock position \(a\), with gap \(\max(1,|p_v-a|)\). Conflate all fixed clock sites into one root for the graph rank, retaining the individual \(a\) on each edge when measuring its gap. Parallel edges are allowed. At threshold \(t\), each connected component of sources contributes its size minus one, plus one if it has any edge to a clock position within that threshold. This is precisely the rank in the graph with all clock sites contracted.
+
+Kruskal's identity and both probability estimates hold unchanged with this rank. In a forest, every tree away from the new root has the earlier leaf proof. Orient the tree containing the root outwards and integrate its nonroot positions from the leaves up. When a remaining leaf has parent equal to the root, the clock value on that individual edge is deterministic and the same uniform half-moment bound applies. This permits the terminal absolute contact and an older comparison between two unknown high sources to earn independent credit in the same reading. The input protocol and material marks must specify the clock positions; any extra freedom in assigning them is charged in the number of readings.
+
 ## Charging a physical search for a contact
 
 A reading can also assign every unordered source pair a weight \(0\le w_{uv}\le1\), even on a complete graph, provided \(\sum w_{uv}\le Dm\). These weights must come from the marked sphere. For a forest of positive-weight edges set

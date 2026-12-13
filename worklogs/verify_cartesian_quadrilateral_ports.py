@@ -27,12 +27,12 @@ PROGRAM = (
 )
 
 
-def stock():
+def stock(permutation=PERMUTATION):
     page_faces = []
     for (u, v, w), z in zip(PANELS, CENTRES):
         page_faces.extend(((u, v, z), (v, w, z), (w, u, z)))
     page_faces.append((O, X, (2, 3)))
-    m = len(PERMUTATION)
+    m = len(permutation)
     book = DiskBook(
         3 * m + 2, second_gap=m + 1,
         central_patch=(((O, W), (X, Y)), (((2, 1), CENTRES[0]), (CENTRES[1], CENTRES[2])), page_faces),
@@ -47,7 +47,7 @@ def stock():
         tracks[1].append((edge_flag(book, real, W, X), edge_flag(book, real, W, CENTRES[1])))
         for kind, indices in enumerate(panel_indices):
             panels[f't{station}', kind] = [book.pages[real + 1][i] for i in indices]
-    for job, station in enumerate(PERMUTATION):
+    for job, station in enumerate(permutation):
         target = m + 2 + 2 * station
         first = tri.size()
         assert book.write(job + 1, target, (0, 0)) == [-1, 1]
@@ -110,6 +110,7 @@ def fill(tri, panels, index, kind, origins):
                 panels[f'f{index}{side}{part}', panel_type] = [
                     (row[6 * part + offset + i], 0, corners) for i in range(3)
                 ]
+    return cones
 
 
 def read(tri, tracks, receivers, cap_flags):

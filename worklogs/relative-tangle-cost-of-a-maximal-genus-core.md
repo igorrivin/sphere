@@ -17,6 +17,22 @@ with absolute constants. In particular the constants do not depend on
 the genus, on the number of deleted chords, or on the knot type of a
 chosen tangle realizing D0.
 
+## Completing the diagram while keeping every original strand
+
+There is also a one-face **enlargement** that preserves the entire input, including every old chord endpoint. Suppose the orientable disk-and-band surface of \(D\) has \(f\) boundary circles. Exactly \(f-1\) additional chords suffice and are necessary if all old chords and their cyclic order are to be kept. The new chords can each enclose just one chosen old endpoint in its own small interval of the rim.
+
+Cap the abstract boundary circles and take the cellular dual of the one-vertex ribbon map. Each old chord gives a dual edge between the two boundary circles alongside its band, possibly a loop. The dual is connected. Choose a spanning tree. At one end of each tree-edge band put two new endpoints immediately before and after the old endpoint, and pair those two new ends. This attaches a local untwisted band between the boundary walks that met the original band on its two sides. Whenever those walks are distinct, they merge. The sides at the other chosen endpoints keep their original boundary labels up to exactly this merger, since the endpoint intervals are disjoint. The edges of a tree therefore merge the original \(f\) boundary walks to one. Attaching any one orientable band reduces the number of boundary circles by at most one, proving minimality. If old endpoints eligible to receive a new pair have been prescribed, the same proof attains one face at that minimum precisely when their dual edges span a connected subgraph. For necessity at that minimum, every attachment must merge two walks, so a disconnected eligible graph leaves different components unmixed. Here eligibility refers specifically to additions enclosing a single eligible endpoint.
+
+Write \(D^+\) for the enlarged diagram. A ball tangle realizing \(D\) gives one realizing \(D^+\) with \(O(b(D)+f)\) tetrahedra. Add a boundedly subdivided boundary collar and extend the old strands to its outer rim. At each selected endpoint a small disjoint boundary half-ball contains the extended old end and the two fresh rim sites. Insert a short proper arc between the fresh sites away from the old strand. There are only boundedly many cells per modified site after the collar has standardized its terminal port; all terminal port refinements together are linear in the old boundary incidences. Removing the added strand marks recovers the whole old pairing. One may root the enlarged rim in the same unused gap.
+
+For a whole family of permutations this enlargement can be made in **one fixed set of positions on one bank**. Write the matching between two ordered blocks of \(n\) sites. Every dual edge has an endpoint in the first block, whatever the permutation. If \(H\) inputs have \(f-1\le k\), choose a dual spanning tree for each. Some one subset of the first block with at most \(k\) positions works on at least
+\[
+                     H\bigg/\sum_{j=0}^{k}\binom{n}{j}
+\]
+inputs. All use precisely the same local additions and retain distinct ordered old matchings. The denominator has logarithm \(o(n)\) when \(k=o(n)\). There is also a universal, permutation-independent choice at \(k=n\): add a little pair at **every** first-bank endpoint. In that case the intersection matrix over \(\mathbb F_2\), in old-pair and new-pair order, is \(\left(\begin{smallmatrix}A&I\\I&0\end{smallmatrix}\right)\), which is nonsingular for every old intersection matrix \(A\). This gives one boundary circle: the band cores closed across the disk form a basis, their pairing is the chord intersection matrix, and on a connected orientable surface the radical of the mod-two intersection form has dimension \(f-1\). [Genus and the chord intersection matrix](https://ghys.perso.math.cnrs.fr/bricabrac/promenade.pdf#page=249)
+
+In particular an independently constructed stock of cheap permutation tangles can enter the [one-face product filling](drilling-horizontal-co-cores-and-filling-over-knotted-tangles.md) without paying to find new mates in the second bank or losing the original subgroup permutation. The price statement is relative to an existing ball tangle. It leaves open the sub-\(n\log n\) cost needed on a factorial stock.
+
 ## 1. Where the deleted chords actually lie
 
 Cap the abstract ribbon surface of D in its characteristic face disks.

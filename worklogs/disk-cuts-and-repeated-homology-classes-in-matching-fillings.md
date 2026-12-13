@@ -149,6 +149,20 @@ Two consequences concern the *original odd order* on a stock of \((r!)^2\) input
 
 Uniformly bounded routes are stronger than necessary. Suppose that all meshes together cost \(t=O(r+hL)\), where \(L\) is the average cost per retained odd site including its share of the disk refinement. Suppose the admissible input stock has logarithmic loss \(E\) from \(2\log(r!)\). The same proof gives a lower bound \(\log(h!)-E-O(r+hL)\). Thus \(E\le(1-\delta)\log(h!)\) for fixed \(\delta>0\) and \(r/h+L=o(\log h)\) suffice for superexponential growth. For example with \(h\asymp r\), an average cost \(O(\log r/\log^*r)\) already yields a gain of order \(\log^*N\) per tetrahedron along the resulting sequence. The construction may group a prescribed set of \(h\) numerical labels into a contiguous sector before routing: in one packet this loses at most \(\log\binom rh=O(r)\) while retaining every ordering within the sector.
 
+### How much space one can reserve around each retained site
+
+Partition the \(r\) numerical odd labels in advance into \(b\) blocks. Fix the order of the labels inside every block. Use all \(b!\) orders of the blocks for the odd packet and all \(r!\) independent orders of the even packet. Suppose the marked drilled output determines the even order and an ordered subsequence of \(h\) distinct *block names*. A name can be read from any of the numerical sites of its block. There are at most \(b!/h!\) extensions of one such subsequence to an admissible odd word. This bound holds even if the recovered subset varies with the input.
+
+Apply the tunnel refill below. On a successful fraction \(f\) of these \(r!b!\) inputs with mesh bound \(t\), the sphere inventory satisfies
+\[
+ \sum_{n\le C't}S_n\ \ge\
+ \frac{f\,r! b!}{(b!/h!)\,C^t(2r-1)!!}
+ \ \ge\ f\,h!\exp(-O(t+r)).
+\]
+The fixed adjacencies inside an odd block cancel exactly between the stock and the decoder's extension count. This allows a marked site to use neighbouring odd sites in *both* the prescribed numerical order and the odd packet. It still requires the even packet to retain its independent multiplicity. If a tunnel affects several spot differences inside one numerical block, its meridian can still name that block; the essential test is that the resulting incidence identifies the block unambiguously.
+
+For equal blocks of size \(s\), one registered site per block gives \(h=b=r/s\). At linear mesh and \(f=\exp(-O(r))\), already \(s=O(\log r/\log^*r)\) gives \(\log S_n=\Omega(n\log^*n)\) along a sequence of unmarked spheres. Any \(s=o(\log r)\) gives superexponential growth under these hypotheses. In particular a proposed local route is free to consume a growing number of sacrificial odd neighbours. Only the block permutation must survive.
+
 ## Refilling the marked tunnels after cutting the old disks
 
 There is a direct sphere construction that dispenses with bridge disks altogether. Let \(H\) be a genus-\(r\) handlebody, \(D_1,\ldots,D_r\) a complete system of proper disks, and \(\mathcal L\) any collection of disjoint proper arcs. The arcs can be knotted or linked with each other. Make them transverse to the disks with endpoints away from the disk boundaries. Write \(H'\) for the exterior of small disjoint open tubes around the arcs. Choose the tubes so their intersections with the \(D_i\) are disjoint transverse cross-section disks. Assume the finitely marked \(H'\), its lateral tube annuli, and the punctured surfaces \(D_i'=D_i\cap H'\) have a simultaneous refinement with at most \(t\) tetrahedra. The input chart and its markings must be recoverable in that refinement at exponential cost as in the first estimate. An inventory \(\mathcal J\) of distinct such drilled inputs then satisfies

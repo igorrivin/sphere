@@ -1,0 +1,71 @@
+# One probe with quadratic linking numbers for factorially many sphere covers of an unlink
+
+Let \(m=d-1\ge2\), and put \(s=\lceil m/2\rceil\) and \(t=\lfloor m/2\rfloor\). There is an \(O(d)\)-tetrahedron base sphere containing a split \(m\)-component unlink and one fixed probe knot \(K\). A family of at least \(s!t!/2\) inequivalent degree-\(d\) covers over that unlink has total space \(S^3\). In each cover the entire preimage of \(K\) is a single knot. The ordinary linking numbers of this knot with \(d\) additional, anonymously retained, sheet-vertex circles recover the assignment up to path reversal. Every such linking number is at most \(2+2s+2(s+1)t\). In particular the largest measurement is quadratic in \(d\), although the family has logarithmic count \(d\log d-O(d)\).
+
+## Two commuting families of meridians
+
+Take sheets \(0,\ldots,d-1\), with path edges \((i-1,i)\) for \(1\le i\le m\). Name \(s\) branch components \(O_1,\ldots,O_s\) and the others \(E_1,\ldots,E_t\). Assign the \(O\)-components bijectively to the odd-indexed path edges and the \(E\)-components bijectively to the even-indexed edges. Each meridian acts by its edge transposition. This is a transitive action generating \(S_d\). Any two assignments conjugate over the base differ by an automorphism of the path. Reversal preserves the two named phases for odd \(m\) and exchanges them for even \(m\). The exact count for \(m\ge2\) is \(s!t!/2\) for odd \(m\), and \(s!t!\) for even \(m\). Realize the unlink as the double of a trivial string tangle. The simple cover of its cut disk is the disk formed by one sheet disk per vertex and one band per path edge. Each band joins two formerly different components. Multiplying by an interval and doubling certifies the total three-sphere for every assignment. [Tree-cover construction](minimal-tree-branched-balls-and-erased-branch-chronology.md)
+
+## A linear mesh for a probe with linearly increasing weights
+
+Use disjoint balls for the two named families. For \(a=s\) or \(t\), place an unknotted solid torus \(D^2\times S^1\) in its ball. In one meridional cross-section put \(2a\) points on a radius in order and disjoint nested circles surrounding precisely the first \(2,4,\ldots,2a\) points. These are the \(a\) branch circles in the ball. Make the \(2a\) points the strands of a positively longitudinal braid. Outside the marked cross-section, perform half twists at consecutive pairs \((1,2),(3,4),\ldots\) in one layer and at \((2,3),(4,5),\ldots\) in a second. The union of the transpositions is a tree. Multiplying each once in any order yields one cycle, because the two ends of a new edge belong to different components of the previously used forest and hence to different permutation cycles. Thus the braid closure is one knot \(P\), and \(\operatorname{lk}(P,\mu_i)=2i\) at the \(i\)-th nested circle.
+
+The meridian disk has a mesh with \(O(a)\) cells. Mesh each region between adjacent circles by a fixed number of cells, retaining the radial path through the marked points and adding a vertex where it crosses a circle. Every swap of consecutive points uses a bounded-size disk neighbourhood of the relevant radial interval at a level away from the marked circles. Within each layer those neighbourhoods can be disjoint. Triangulate their constant-size braid boxes and take the product mesh elsewhere. Only two layers are needed. The torus boundary has a fixed-size meridian and can be filled by the complement of the unknotted torus at bounded extra cost. This gives the simultaneous \(O(a)\) bound, including the entire closed observer strand. The branch circles are a split unlink since they are disjoint planar circles; spanning disks can also be separated by pushing interiors to ordered heights. The construction meshes their rims, without meshing all intersections of such spanning disks with the strands.
+
+For the provisional odd knot \(P_O\), the word measured in the complement of the whole unlink lies, up to conjugacy, in the meridian subgroup of the odd ball. The images of those meridians are pairwise disjoint transpositions and commute. Consequently its action depends only on the mod-two abelianization in that ball. All the linking numbers \(2i\) are even, so this knot has trivial sheet action. The same holds for the provisional even knot \(P_E\).
+
+## One knot reads both coordinates
+
+Set \(L=s+1\). On a framed tube around \(P_E\), replace \(P_E\) by its \((L,1)\) cable, of longitudinal winding \(L\). The meridian of this tube is contractible in the branch complement and its longitude has the trivial action just proved. Hence the cable also has trivial monodromy in every cover. Its linking with \(E_j\) is \(2Lj\), and it misses the odd ball.
+
+For the cost, take a small normal disk along every braid segment and a fixed number of longitudinal edges following the segments. A parallel framed longitude and a meridian lie on the resulting tube boundary of size \(O(t)\). One can insert a product collar down to a constant-size boundary mesh carrying the same longitude and meridian. Cut along these two curves into their parameter square; triangulate its vertical sides between the two boundary subdivisions, making the opposite side triangulations match; cone the resulting boundary two-sphere over a point in the square prism, then reidentify opposite vertical sides. This costs the sum of the two square mesh sizes, \(O(t)\). On the constant-size torus use the primitive line of slope \((L,1)\), subdividing along its \(O(L)\) crossings of the fixed torus edges. Cone or take products in the complementary solid-torus collar and core, for additional \(O(L)\) cells. The interior mesh of the old observer and any base length of its former longitude are no longer repeated per winding.
+
+In each family ball use a positively longitudinal auxiliary strand through the centre of all its nested circles, with its return outside the outermost circle. Its free meridian word is a product of each named meridian once, with basings fixed by the radial access on one side of the circles. Concretely take disjoint spanning disks at consecutive, sufficiently close levels near the marked cross-section, with the interior strand crossing them once each in order, and return in the complement of all those disks. Those basings may be used simultaneously for the two balls to define the transposition assignment. The extra strand and access require \(O(s+t)\) cells in the two cross-section boxes. Join the two auxiliary loops outside their balls to obtain \(U\). Its monodromy is a full \(d\)-cycle, by the same tree product argument on the sheet path. Band-sum \(U,P_O\), and the even cable using two mutually disjoint oriented bands away from the branch set. The bands can be based along a fixed radial access and the connecting corridor, with \(O(d)\) tetrahedra, by choosing exposed strand segments in the outside annulus of each family box. Conjugating either trivial provisional action still gives the identity, so the result \(K\) has full-cycle monodromy. Its ordinary linking numbers are
+\[
+ \operatorname{lk}(K,O_i)=1+2i,\qquad
+ \operatorname{lk}(K,E_j)=1+2Lj .
+\]
+
+## The upstairs inverse
+
+Orient the connected full preimage \(\widetilde K\) by its projection. Above each branch component \(\mu\) there is one ramified circle \(R_\mu\), and it covers \(\mu\) longitudinally once because the preferred longitude is trivial in the split unlink group. Pulling up a transverse Seifert surface for \(K\) shows that \(\operatorname{lk}(\widetilde K,R_\mu)=\operatorname{lk}(K,\mu)\). At each sheet vertex \(v\) take the short bands from its incident ramification circles in the lifted access ball, using different parallel copies at the two ends of an edge and the oriented band sums. This is the local construction giving a circle \(C_v\) whose linking with the observer is the sum of its incident linkings. The access chart is chosen off \(K\), and the degree of each vertex is at most two. [Ramified circle and band-sum proof](one-probe-knot-for-tree-branched-sphere-covers.md)
+
+At most one odd and one even edge meet \(v\). Write \(i,j\) for their respective names and use zero for a missing edge. Then
+\[
+       |\operatorname{lk}(\widetilde K,C_v)|
+                   =\deg(v)+2\bigl(i+Lj\bigr).
+\]
+Even values come from degree two and odd values from degree one. Subtract that degree and divide by two. The remainder modulo \(L\) is \(i\); the quotient is \(j\). Taking the multiset of these measurements recovers the two incidences of every named edge and hence the entire edge-labelled path up to reversal. No separate sheet labels, material path or large powers of two are needed in the final readout.
+
+The ordinary lift of the linear base, with a mesh for its access, has \(O(d^2)\) tetrahedra. If only the same linking-number observations are required, there is also an actual \(O(d\log(2+d))\) construction. Place one circle at each tagged position of the two selector balls with the observer just constructed. Order their copies and expose a parallel arc on each via short paths in the meridional disk from a corridor through the successive annuli. The anonymous vertex circles each request at most two of these copies, with two requests per named branch. Route one strand from every request to its copy using the binary permutation tangle in a ball and band-sum the requested copies in its private vertex region. This is the same routing construction used for the earlier single observer and only its scalar weights change. Reducing the physical cost of this correspondence on a sufficiently large subfamily would improve the sphere growth estimate. [Relative permutation meshes](../fixed-scaffold-word-enrichment.md)
+
+## The optimal measurement scale
+
+The maximal path measurement has the smallest possible order for this one-observer scalar readout. If a single distinguished knot is observed only through the multiset of \(d\) absolute linking numbers in \(\{0,\ldots,H_d\}\), it permits at most \(\binom{H_d+d}{d}\) different records. Consequently
+\[
+ \frac{s!\,t!}{2}\le\binom{H_d+d}{d}
+ \le \left(\frac{\mathrm e(H_d+d)}{d}\right)^d
+ \quad\Longrightarrow\quad
+ \liminf_{d\to\infty}\frac{H_d}{d^2}\ge\frac{1}{2\mathrm e^2}.
+\]
+Here \((s!t!/2)^{1/d}\sim d/(2\mathrm e)\) by Stirling's formula. The displayed construction has maximum at most \((1/2+o(1))d^2\). This comparison concerns an anonymous multiset of scalar measurements; an independently marked order or an additional observer would carry additional information.
+
+## A thin excess with nearly linear weights
+
+For integers \(w\ge2,\ h\ge1\), take \(d=2wh\). Along a path on these \(d\) sheets, use alternating matching classes called even and odd, starting with an even edge. Partition the even edges into \(h\) consecutive blocks of \(w\) edges. In block \(b\) assign its own \(w\) globally distinct even names \((b-1)w+1,\ldots,bw\) in any order. In the \(w-1\) internal gaps of that block assign the local odd names \(1,\ldots,w-1\) in any order. In the single gap between block \(b\) and block \(b+1\) use odd delimiter name \(w\) or \(w+1\), alternating with \(b\). The two ends of the complete path have no outside odd edge. The resulting length is \(2wh-1\).
+
+Here an odd-name meridian acts by the product of all transpositions with its name. They are disjoint even across different blocks. Thus the graph of individual transpositions is still exactly the sheet path, the disk thickening still gives a ball, and the full-cycle proof applies after expanding each meridian into its transpositions. Unused delimiter colours may simply be omitted or retained as unramified named components. Above a repeated branch colour there is one ramified circle of longitudinal degree one for every corresponding edge. Their equal weights are intentional. Use \(L=w+2\) and the same odd and even selector balls. All \(d\) measurements lie in \([0,H]\) with
+\[
+ H=2+2(w+1)+2(w+2)hw=O(dw).
+\]
+
+Each recovered pair \((i,j)\) belongs to the block indicated by its global even name \(j\), including at the two ends of the global path. Within a block each ordinary local odd name and each even name occurs at the two vertices of exactly one edge. Treat a delimiter or absent odd edge as a boundary marker. Connecting the two incidences of every internal name recovers that block's full edge-labelled path. For \(h\ge2\) the two boundary markers of each block differ, so its known position in the chain orients it. For \(h=1\) reversal costs at most two. Consequently there are at least
+\[
+ \tfrac12\bigl(w!(w-1)!\bigr)^h
+      =\exp\{d\log w-O(d)\}
+\]
+different one-observer scalar records from actual sphere covers. Conversely the multiset bound is \(\log\binom{H+d}{d}\le d\log w+O(d)\) at this scale. The constants in both \(O(d)\) estimates can be taken independent of \(w,h\). In particular \(w=\lceil\exp(\log^* d)\rceil\) up to rounding \(d\) to a multiple of \(2w\) gives order \(d\log^*d\) in the logarithm of the cover records with only \(d\exp(O(\log^*d))\) as the largest observable linking number. Equivalently choose integer \(w\) on each desired size scale and take the nearest such multiple; the exact uniform statement is the preceding bound for every pair \(w,h\).
+
+The same scalar observations fit in a sphere of \(O(d\log(2+w))\) tetrahedra. Use the two selector balls with parallel copies as above. Place the \(d\) vertex stations in path order. On the even side route each block separately within a width-\(O(w)\) sorting region; the blocks are already in their correct order relative to one another. On the odd side use stable binary grouping into at most \(w+1\) classes and place the two delimiter classes at their designated ends. Each side now uses \(O(d\log(2+w))\) cells. The band sums at the vertex stations are local. This bound realizes the linking-number records; an ordinary triangulated lift of the base costs \(O(d^2)\). A superexponential count of triangulations would follow on any family retaining \(\exp(\Omega(d\log w))\) of these records at \(o(d\log w)\) tetrahedra with \(w\to\infty\).
+
+The [finite checker](verify_one_polynomial_weight_tree_probe.py) tests the full-cycle action, scalar decoding, and reversal multiplicities, including duplicate odd names in the blocked family.

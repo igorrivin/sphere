@@ -1,5 +1,9 @@
 # Determine sphere growth without assuming its scale
 
+A fixed absolute \(C\) suffices to test sphere growth with one unknot and a \(d\)-component unlink in \(Cd\) tetrahedra. For every \(f(d)\to\infty\), superexponential sphere growth is equivalent to superexponential growth of the sets of \(d\) distinct absolute linking numbers at most \(d f(d)\). Bounded \(f\) permits only exponentially many sets even at unrestricted volume. The proof also gives a version using only rational first Betti numbers of the cyclic covers of a knot exterior. [Sharp range distinction and proof](worklogs/sphere-growth-in-arbitrarily-narrow-superlinear-linking-ranges.md)
+
+In tree-branched sphere covers the exact fixed-profile count is known, and one probe with polynomial linking numbers distinguishes every edge assignment at fixed maximum valence. The explicitly meshed thin family retains \(d\log w-O(d)\) in the logarithm of its readings using \(O(d\log(2+w))\) tetrahedra. [Exact ramification count](worklogs/fixed-ramification-profiles-on-one-solid-torus-boundary.md) · [All assignments with polynomial weights](worklogs/modular-moment-probes-for-all-tree-branch-assignments.md) · [Thin family and volume](worklogs/one-polynomial-weight-probe-for-simple-unlink-path-covers.md)
+
 Let \(S_N\) be the number of combinatorial isomorphism classes of connected uncoloured generalized triangulations of \(S^3\) with \(N\) tetrahedra, forgetting orientation. Problem 6 asks whether
 \[
  \lambda=\limsup_{N\to\infty}\max(1,S_N)^{1/N}

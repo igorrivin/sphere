@@ -36,6 +36,20 @@ def check_end_guards(order, face_order, recorded, successor, positions):
         assert face_order[i][0] == "A"
         assert recorded[face_order[i - 1]][0] in ("r", "A")
     for rank, g in enumerate(order):
+        # In the disk cut on the co-cores, the sector between face letters
+        # x and y reaches the *original* rim edge recorded[x] -> y.
+        numerical = ("l", g, 1)
+        first = ("A", positions[g, 1], 0)
+        final = ("B", (g, 0), 1)
+        previous = face_order[(index[first] - 1) % len(face_order)]
+        following = face_order[(index[final] + 1) % len(face_order)]
+        assert face_order[index[numerical] - 1] == ("l", g, 0)
+        assert successor[("r", g, 0)] == numerical
+        expected_start = ("r", len(order) - 1, 1) if rank == 0 else ("A", positions[g, 1] - 1, 1)
+        expected_end = ("l", 0, 0) if rank == len(order) - 1 else ("A", positions[g, 0] + 1, 0)
+        assert recorded[previous] == expected_start and successor[expected_start] == first
+        assert recorded[final] == ("A", positions[g, 0], 1)
+        assert following == expected_end and successor[recorded[final]] == following
         for prefix in (True, False):
             side = 0 if prefix else 1
             left, right = ("l", g, side), ("r", g, side)

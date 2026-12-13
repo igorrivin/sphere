@@ -116,7 +116,7 @@ def target_intervals(tri, table, w, b):
     return {flagged_face(tri, f) for f in disk}
 
 
-def shortest_pole_return(tri, table, pole, starts, ends, blocked, allowed):
+def shortest_return(tri, table, pole, starts, ends, blocked, allowed):
     parent = {i: None for i in starts}
     todo = deque(starts)
     while todo:
@@ -138,9 +138,11 @@ def shortest_pole_return(tri, table, pole, starts, ends, blocked, allowed):
     return []
 
 
-def run(permutation, recognise=False):
+def run(permutation, recognise=False, guarded=False):
+    assert sorted(permutation) == list(range(len(permutation)))
+    if guarded:
+        permutation = tuple(rank for x in permutation for rank in (2*x, 2*x+1))
     n = len(permutation)
-    assert sorted(permutation) == list(range(n))
     positions = [(2 + 4*i, 3 + 4*i, 4*n + 4 + 5*target)
                  for i, target in enumerate(permutation)]
     tri, refs, slots = two_direction_book(9*n + 7)
@@ -196,7 +198,8 @@ def run(permutation, recognise=False):
         receiver, = table.lookup((Q, V, b))
         printer, = table.lookup((Q, V, w))
         assert table.edge_id(receiver, Q, V) == table.edge_id(printer, Q, V)
-        assert tri.move02(*table.site(receiver, Q, V), *table.site(printer, Q, V))
+        if not guarded or i % 2 == 0:
+            assert tri.move02(*table.site(receiver, Q, V), *table.site(printer, Q, V))
         table = FaceTable(tri, refs)
         bridges[c] = [face_rail(outer, V, c), face_rail(terminal, V, c)]
         rows.append((pos, d, b, c, w, first, tri.size(), birth))
@@ -204,8 +207,12 @@ def run(permutation, recognise=False):
             gu_source = face_rail(table.lookup((G, U, d))[0], G, U)
 
     carrier = {flagged_face(tri, f) for f in panels + long_fans}
-    for pos, d, b, c, w, first, end, birth in rows:
+    for i, (pos, d, b, c, w, first, end, birth) in enumerate(rows):
         cuts = [[flagged_face(tri, f) for f in banks] for banks in birth]
+        if guarded and i % 2:
+            assert all(a == b for a, b in cuts)
+            carrier.update(a for a, _ in cuts)
+            continue
         doubled, = [pair for pair in cuts if pair[0] != pair[1]]
         fixed = {pair[0] for pair in cuts if pair[0] == pair[1]}
         choices = []
@@ -217,14 +224,16 @@ def run(permutation, recognise=False):
         chosen, = choices
         carrier.update(chosen)
 
-    disks = [target_intervals(tri, table, w, b) for _, _, b, _, w, _, _, _ in rows]
+    marked = range(0, n, 2 if guarded else 1)
+    disks = [target_intervals(tri, table, rows[i][4], rows[i][2]) for i in marked]
     edges, boundaries = triangle_data(tri)
     rank = chain_data(tri, carrier, edges, boundaries)[2]
     all_disks = set().union(*disks)
     final_rank = chain_data(tri, carrier | all_disks, edges, boundaries)[2]
-    assert rank == n and final_rank == 0
-    returns = []
-    for i, (pos, d, b, c, w, first, end, birth) in enumerate(rows):
+    assert rank == len(marked) and final_rank == 0
+    returns, paired_returns = [], []
+    for i in marked:
+        pos, d, b, c, w, first, end, birth = rows[i]
         assert all(table.edge_id(table.lookup((G, U, x))[0], G, U) == true_rail(tri, gu_source)
                    for x in (d, b))
         link = components(tri, refs, w, carrier)
@@ -246,12 +255,28 @@ def run(permutation, recognise=False):
         for pole in (Q, V):
             # This terminal tetrahedron meets the exterior G direction at b.
             ends = {f[0] for f in table.lookup((G, pole, b))}
-            trace = shortest_pole_return(tri, table, pole, starts, ends, carrier | all_disks, allowed)
+            trace = shortest_return(tri, table, pole, starts, ends, carrier | all_disks, allowed)
             result[pole] = len(trace)
         returns.append((result[Q], result[V]))
+        if guarded:
+            guard = rows[i+1]
+            assert visitation[i+1] == [c]
+            assert not any(c in visit for visit in visitation[i+2:])
+            allowed.update(range(guard[5], guard[6]))
+            allowed.update(range(8*(pos[0]-1), 8*(guard[0][1]+2)))
+            allowed.update(range(8*(pos[2]-1), 8*(guard[0][2]+2)))
+            inner = edge_sector(tri, table, inside, b, w)
+            starts = {t for t in inside if inside[t] == inner}
+            # Leave the receiver star through the first face outside its inside sector,
+            # and return to its exterior side without crossing one of the disk faces.
+            ends = set(inside) - starts
+            route = shortest_return(tri, table, None, starts, ends, carrier | all_disks, allowed)
+            paired_returns.append(len(route))
     uses = [sum(word.count(row[3]) for word in visitation[i+1:]) for i, row in enumerate(rows)]
     print(f'{permutation=} tetrahedra={tri.size()} ranks={rank},{final_rank} '
           f'private_q_v_return_lengths={returns} later_traversals={uses}', flush=True)
+    if guarded:
+        print(f'full_data_and_guard_gallery_lengths={paired_returns}', flush=True)
     if recognise:
         tri.simplify()
         assert tri.isSphere()
@@ -262,5 +287,7 @@ if __name__ == '__main__':
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument('permutation', nargs='*', type=int, default=[2, 0, 3, 1])
     ap.add_argument('--recognise', action='store_true')
+    ap.add_argument('--successor-guards', action='store_true',
+                    help='follow each data write with its unprinted immediate target successor')
     args = ap.parse_args()
-    run(tuple(args.permutation), args.recognise)
+    run(tuple(args.permutation), args.recognise, args.successor_guards)

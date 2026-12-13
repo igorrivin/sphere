@@ -62,7 +62,10 @@ def check(perm):
         i = mates[j]
         expected.extend([j, after[i], i])
     assert dual_rim == expected
-    return len(walks)
+    sentinel_mates = mates.copy()
+    add_pairs(sentinel_mates, [(2 * n, 2 * n + 1)])
+    sentinel_rim = [2 * n] + sources + [2 * n + 1] + targets
+    return len(walks), len(face_walks(sentinel_rim, sentinel_mates))
 
 
 def stirling_counts(n):
@@ -75,14 +78,54 @@ def stirling_counts(n):
     return counts
 
 
+def check_relative_orbits(n):
+    p = n // 2
+    for mask in range(1, 1 << p):
+        parity = Counter()
+        for perm in permutations(range(n)):
+            first_bank = list(range(n))
+            mates = {}
+            add_pairs(mates, ((i, n + j) for i, j in enumerate(perm)))
+            full = face_walks(first_bank + list(range(n, 2 * n)), mates)
+            orbit = list(perm)
+            for j in range(p):
+                if mask & (1 << j):
+                    i = 2 * j
+                    orbit[i:i + 2] = sorted(orbit[i:i + 2])
+            parity[tuple(orbit)] ^= int(len(full) == 1)
+        for perm, odd in parity.items():
+            seed = [i for i in range(n) if not mask & (1 << (i // 2))]
+            mates = {}
+            add_pairs(mates, ((i, n + perm[i]) for i in seed))
+            targets = sorted(n + perm[i] for i in seed)
+            assert odd == (not seed or len(face_walks(seed + targets, mates)) == 1)
+
+
 if __name__ == "__main__":
     total = 0
     for n in range(1, 9):
-        census = Counter(check(perm) for perm in permutations(range(n)))
+        census = Counter()
+        sentinel_accepted = 0
+        successful_masks = Counter()
+        for perm in permutations(range(n)):
+            faces, sentinel_faces = check(perm)
+            census[faces] += 1
+            sentinel_accepted += sentinel_faces == 1
+            if n % 2 == 0:
+                orbit = tuple(tuple(sorted(perm[i:i + 2])) for i in range(0, n, 2))
+                successful_masks[orbit] += faces == 1
         coefficients = stirling_counts(n + 2)
         for k in range(n + 2):
             numerator = coefficients[k] if k % 2 == (n + 1) % 2 else 0
             assert census[k] * comb(n + 2, 2) == numerator
         assert sum(census.values()) == factorial(n)
+        if n % 2:
+            assert sentinel_accepted * (n + 1) == 2 * factorial(n)
+        else:
+            assert census[1] * (n + 2) == 2 * factorial(n)
+            assert len(successful_masks) * 2 ** (n // 2) == factorial(n)
+            assert all(count % 2 == 1 for count in successful_masks.values())
+            if n <= 6:
+                check_relative_orbits(n)
         total += sum(census.values())
-    print(f"Verified prefixes, dual orders and the face-count distribution on {total} permutations.")
+    print(f"Verified prefixes, dual orders, face counts and adjacent-swap orbits through {total} permutations.")

@@ -11,23 +11,27 @@ from verify_transport_packet_on_rank_carrier import glue
 
 
 def subdivide_edge(tri, refs, a, b, new):
-    old = tetra_roles(tri, refs)
     (axis,) = incident_edges(tri, FaceTable(tri, refs), a, b)
+    output, new_refs = subdivide_parallel_edges(tri, refs, a, b, {axis: new})
+    assert output.isSphere()
+    return output, new_refs
+
+
+def subdivide_parallel_edges(tri, refs, a, b, midpoint_by_axis):
+    """Stellarly subdivide the specified distinct true a-b edges in a single pass."""
+    old = tetra_roles(tri, refs)
     output = R.Triangulation3()
     new_refs = {}
     banks = {}
     internal = []
     for i, row in old.items():
         old_tet = tri.tetrahedron(i)
-        incident = (
-            a in row
-            and b in row
-            and old_tet.edge(row.index(a), row.index(b)).index() == axis
-        )
+        axis = old_tet.edge(row.index(a), row.index(b)).index() if a in row and b in row else None
+        incident = axis in midpoint_by_axis
         children = []
         for omitted in (a, b) if incident else (None,):
             j = output.newTetrahedron().index()
-            labels = tuple(new if name == omitted else name for name in row)
+            labels = tuple(midpoint_by_axis[axis] if name == omitted else name for name in row)
             children.append((j, omitted, labels))
             for k, v in enumerate(labels):
                 new_refs[v] = j, k
@@ -53,7 +57,7 @@ def subdivide_edge(tri, refs, a, b, new):
                 glue(output, side, banks[mate][k])
     for one, two in internal:
         glue(output, one, two)
-    assert output.size() == tri.size() + tri.edge(axis).degree() and output.isSphere()
+    assert output.size() == tri.size() + sum(tri.edge(e).degree() for e in midpoint_by_axis)
     return output, new_refs
 
 

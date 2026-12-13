@@ -77,14 +77,20 @@ def matching_instance(genus):
             return [permutation[i] for i in range(m - 1)], match
 
 
-def verify_matching(genus, packet):
-    permutation, match = matching_instance(genus)
+def build_matching(permutation, packet):
     n = len(permutation)
     tri, refs, sites = two_direction_book(4 * n + 3)
     fresh = count(-1, -1)
     for i, target in enumerate(permutation):
         row = (3*i + 2, 3*i + 3, 3*n + 2 + target, 3*i + 1)
         tri = apply_tile(tri, refs, sites, row, packet, fresh)
+    return tri, refs
+
+
+def verify_matching(genus, packet):
+    permutation, match = matching_instance(genus)
+    n = len(permutation)
+    tri, refs = build_matching(permutation, packet)
     table = FaceTable(tri, refs)
     assert tri.isValid() and tri.size() == 122*n + 24
     links = {table.names[v.index()]: v.linkEulerChar() for v in tri.vertices() if v.isIdeal()}

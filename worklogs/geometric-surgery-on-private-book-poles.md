@@ -145,3 +145,15 @@ subfamily, marking the three receipt roles, the oriented root of the
 numerical edge and its incident triangles costs at most \(e^{O(N)}\).
 Consequently the logarithm of the resulting unmarked sphere count,
 divided by its size bound, is unbounded along a subsequence.
+
+## What the disjoint disks give after drilling
+
+The topology can also be checked entirely in three dimensions. Remove an open tube about each of the \(n\) resolved loops. Each \(S_i\) becomes a proper disk \(D_i\) in the exterior \(X\), with boundary the meridian of the tube. Cut \(X\) along these disks. Equivalently, cut the original manifold along all the \(S_i\) first. After capping its \(2n\) sphere boundaries the result is \(S^3\). Each cut loop gives a single arc joining its two distinct cap balls. The unions of the two cap balls and a tube along the joining arc are disjoint three-balls, one per pair. This identifies the cut-open \(X\) with \(S^3\) minus the interiors of those \(n\) balls. Arbitrary knotting before the cuts is allowed in this argument.
+
+To recover \(X\), attach a single one-handle with both feet on the boundary of the same ball hole for each \(i\). A collar of that sphere together with its handle is a solid torus with an open ball removed, with meridian \(\partial D_i\) on its torus end. Thus \(X\) is the exterior of the \(n\)-component unlink. Every slope intersecting \(\partial D_i\) once caps this punctured solid torus by a punctured \(S^3\), as the two solid tori have meridians meeting once. This proves the sphere conclusion for every choice of such slopes. In the filled manifold the \(n\) new core circles bound disjoint disks. Extend each \(D_i\) by the annulus from its boundary longitude to the core of the filling torus.
+
+For a numerical threshold, suppose that for infinitely many \(n\), at least \(\exp(cn\log n)\) permutations admit a joint resolution with
+\[
+                   t\le C\,n\log n/\log^* n .
+\]
+Then there are unbounded sizes \(N\) with \(\log S_N\ge c' N\log^* N\). Indeed the size budget \(M=O(n+n\log n/\log^* n)\) costs \(O(M)\) bits for all finite markings and \(O(\log M)\) more to select an exact size. The remaining logarithmic count is at least \((c/2)n\log n\) for large \(n\). Since \(N\le M\) and \(\log^* M\le \log^* n+O(1)\), this gives the inequality. The uniform sorting construction above supplies the larger \(O(n\log n)\) budget.

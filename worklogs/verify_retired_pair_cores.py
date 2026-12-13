@@ -7,6 +7,7 @@ from itertools import count
 from verify_cap_shore_region_cost import Components
 from verify_connector_support_homology import add_column, chain_data, triangle_data
 from verify_double_folded_sensor_returns import fold, matching_bigon
+from verify_filtered_lookup_run_repairs import cyclic_equal
 from verify_private_bridge_tree_fillings import edges_between, physical_face
 from verify_target_pillow_receiver_duals import G, Q, U, V
 from verify_target_transport_of_the_connector_bridge import (
@@ -123,6 +124,13 @@ def build(order):
             f, = table.lookup((Q, U, station))
             rim.add(table.edge_id(f, Q, U))
     assert len(rim) == 1 and tri.isValid() and tri.isClosed()
+    targets = [sites[target_start+5*rank] for rank in range(n)]
+    station_set = set(targets)
+    rail, = rim
+    around = [table.names[em.simplex().vertex(em.vertices()[2]).index()]
+              for em in tri.edge(rail).embeddings()]
+    assert cyclic_equal([x for x in around if x in station_set], targets)
+
     assert tri.size() == 236*n + 56 + 8*visits + 4*len(tails)
     return tri, table, set(tails), visits
 

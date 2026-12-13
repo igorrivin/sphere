@@ -43,7 +43,7 @@ def check_disks(tri, table, records):
         assert len(set.union(*all_rails)) == len(all_rails) + 1
 
 
-def check(permutation):
+def check(permutation, inspect_final=None):
     n = len(permutation)
     tri, refs, sites = two_direction_book(3 * n)
     packet, fresh = ConnectorPacket(), count(-1, -1)
@@ -105,6 +105,8 @@ def check(permutation):
                    for ring in rings(tri, refs, 0, U))
     assert tri.isValid() and tri.isClosed()
     assert tri.size() == 88*n + 2*sum(lengths)
+    if inspect_final is not None:
+        inspect_final(tri, t, records, permutation)
     tri.simplify()
     assert tri.isSphere()
     print(f'{permutation}: {len(records)} persistent six-face disks; filling lengths {lengths}')

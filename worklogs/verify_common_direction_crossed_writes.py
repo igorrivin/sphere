@@ -18,19 +18,21 @@ def common_direction_stock(k):
     return t, refs, u, sites[1::2]
 
 
-def auxiliary_face(table, q, g, u, tip):
-    gate, = table.lookup((q, g, tip))
+def auxiliary_face(table, q, g, u, tip, gate=None):
+    if gate is None:
+        gate, = table.lookup((q, g, tip))
     wing = table.edge_id(gate, q, g)
     face, = (f for f in table.lookup((q, g, u)) if table.edge_id(f, q, g) == wing)
     return face
 
 
-def shared_write(t, refs, u, a, b, fresh, q=0, g=1):
+def shared_write(t, refs, u, a, b, fresh, q=0, g=1, *, gate_faces=None):
     table = FaceTable(t, refs)
-    left, right = [auxiliary_face(table, q, g, u, s) for s in (a, b)]
+    gates = (None, None) if gate_faces is None else gate_faces
+    left, right = [auxiliary_face(table, q, g, u, s, gate) for s, gate in zip((a, b), gates)]
     assert table.edge_id(left, q, g) != table.edge_id(right, q, g)
     assert table.edge_id(left, q, u) == table.edge_id(right, q, u)
-    out = crossed(t, refs, q, g, a, b)
+    out = crossed(t, refs, q, g, a, b, gate_faces=gate_faces)
     sides = {out.tetrahedron(i).triangle(f).index() for i, f, _ in (left, right)}
     bigon = next(p for p in material_loops(FaceTable(out, refs), q, (g, u))
                  if {out.tetrahedron(i).triangle(f).index() for i, f, _ in p} == sides)

@@ -87,9 +87,9 @@ def weld(tri, refs, p, q, x, y):
     assert tri.size() == before and tri.isValid()
 
 
-def recovered_write(tri, refs, q, g, u, helper, a, b, c, names):
+def recovered_write(tri, refs, q, g, u, helper, a, b, c, names, *, gate_faces=None):
     before = tri.size()
-    tri = shared_write(tri, refs, u, a, b, c, q=q, g=g)
+    tri = shared_write(tri, refs, u, a, b, c, q=q, g=g, gate_faces=gate_faces)
     separate_a, separate_c = fold_and_track(tri, refs, q, u, a, c, names)
     if helper != u:
         for tip in (c, separate_c):

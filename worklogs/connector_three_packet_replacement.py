@@ -6,15 +6,15 @@ from verify_adjacent_connector_cusp import before_fill
 from verify_recovered_station_edges import FaceTable, R, two_direction_book
 
 
-def packet_indices(a, d, b):
-    return [8 * position + j for position in (a, d, b) for j in range(4)]
+def packet_indices(*positions):
+    return [8 * position + j for position in positions for j in range(4)]
 
 
-class ConnectorPacket:
-    def __init__(self):
-        tri, refs, sites = two_direction_book(12)
-        a, d, b = 2, 3, 9
-        old = packet_indices(a, d, b)
+class StationPacket:
+    """Record and transplant the relative face table of a fixed station replacement."""
+
+    def __init__(self, tri, result, positions):
+        old = packet_indices(*positions)
         ports = {}
         for local, i in enumerate(old):
             tet = tri.tetrahedron(i)
@@ -23,9 +23,8 @@ class ConnectorPacket:
                 if other not in old:
                     p = tet.adjacentGluing(f)
                     ports[other, p[f]] = local, f, p.inverse()
-        before = tri.size()
-        result, _ = before_fill(tri, refs, sites, sites[a], sites[b], sites[d], {sites[a]}, count(-1, -1))
-        new = old + list(range(before, result.size()))
+        self.extra = result.size() - tri.size()
+        new = old + list(range(tri.size(), result.size()))
         self.interior, self.exterior = [], []
         index = {cell: local for local, cell in enumerate(new)}
         for local, i in enumerate(new):
@@ -40,10 +39,11 @@ class ConnectorPacket:
                 else:
                     original, original_f, back = ports[other, p[f]]
                     self.exterior.append((local, f, original, original_f, back * p))
-        assert len(self.exterior) == 12 and len(self.interior) * 2 + len(self.exterior) == 4 * 76
+        assert len(self.exterior) == len(old)
+        assert len(self.interior) * 2 + len(self.exterior) == 4 * len(new)
 
-    def insert(self, tri, refs, sites, a, b, d, peeled, fresh):
-        cells = packet_indices(sites.index(a), sites.index(d), sites.index(b))
+    def transplant(self, tri, refs, sites, positions, fresh):
+        cells = packet_indices(*positions)
         occupied = set(cells)
         table = FaceTable(tri, refs)
         safe = {}
@@ -52,8 +52,8 @@ class ConnectorPacket:
                 for j in range(4):
                     name = table.names[tet.vertex(j).index()]
                     safe.setdefault(name, (tet.index(), j))
-        for site in (a, d, b):
-            safe[site] = 8 * sites.index(site), 3
+        for position in positions:
+            safe[sites[position]] = 8 * position, 3
         assert safe.keys() == refs.keys()
         result = R.Triangulation3(tri)
         banks = {}
@@ -65,8 +65,8 @@ class ConnectorPacket:
                     if other.index() not in occupied:
                         banks[i, f] = other.index(), tet.adjacentGluing(f)
                     tet.unjoin(f)
-        assert len(banks) == 12
-        cells.extend(result.newTetrahedron().index() for _ in range(64))
+        assert len(banks) == len(self.exterior)
+        cells.extend(result.newTetrahedron().index() for _ in range(self.extra))
         for i, f, j, p in self.interior:
             result.tetrahedron(cells[i]).join(f, result.tetrahedron(cells[j]), p)
         for i, f, old, old_f, transition in self.exterior:
@@ -81,7 +81,21 @@ class ConnectorPacket:
             if vertex.index() not in named:
                 em = vertex.embedding(0)
                 refs[next(fresh)] = em.simplex().index(), em.face()
+        return result
+
+
+class ConnectorPacket(StationPacket):
+    def __init__(self):
+        tri, refs, sites = two_direction_book(12)
+        a, d, b = 2, 3, 9
+        result, _ = before_fill(tri, refs, sites, sites[a], sites[b], sites[d], {sites[a]}, count(-1, -1))
+        super().__init__(tri, result, (a, d, b))
+        assert self.extra == 64
+
+    def insert(self, tri, refs, sites, a, b, d, peeled, fresh):
+        positions = (sites.index(a), sites.index(d), sites.index(b))
+        result = self.transplant(tri, refs, sites, positions, fresh)
         new_table = FaceTable(result, refs)
-        small = new_table.names[result.tetrahedron(cells[0]).vertex(0).index()]
+        small = new_table.names[result.tetrahedron(8 * positions[0]).vertex(0).index()]
         assert small != 0 and len([v for v in result.vertices() if v.isIdeal()]) == 1
         return result, small

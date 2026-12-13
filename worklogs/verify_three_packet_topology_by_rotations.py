@@ -17,11 +17,11 @@ POSITIONS = (2, 3, 9)  # source A, adjacent anchor D, remote target B
 RIMS = ((Q, U), (G, U), (Q, V), (G, V))
 
 
-def skin_model(stock, table, rotations):
+def skin_model(stock, table, rotations, positions=POSITIONS):
     """An outside cone triangle per original port. Pair its sides along the outside arcs."""
-    original = packet_indices(*POSITIONS)
+    original = packet_indices(*positions)
     outside = {stock.tetrahedron(i).adjacentTetrahedron(3).index() for i in original}
-    assert len(outside) == 12
+    assert len(outside) == 4 * len(positions)
     tri = R.Triangulation3()
     cells = {i: tri.newTetrahedron() for i in sorted(set(original) | outside)}
     witnesses = {}
@@ -37,7 +37,7 @@ def skin_model(stock, table, rotations):
     for i in outside:
         tet = stock.tetrahedron(i)
         inside = tet.adjacentTetrahedron(3).index()
-        site = POSITIONS.index(inside // 8)
+        site = positions.index(inside // 8)
         page = inside % 8
         row = [table.names[tet.vertex(f).index()] for f in range(3)] + [-1]
         for facet in range(3):
@@ -51,7 +51,7 @@ def skin_model(stock, table, rotations):
                 right, = [visit for (s, face), visit in visits.items() if s == successor and face >= 2]
                 glue(tri, left, right)
         else:
-            for site in range(3):
+            for site in range(len(positions)):
                 left, right = [visit for (s, _), visit in visits.items() if s == site]
                 glue(tri, left, right)
     outside_cells = {cells[i].index() for i in outside}
@@ -62,9 +62,9 @@ def skin_model(stock, table, rotations):
     return tri, witnesses, original_map, outside_cells
 
 
-def insert_table(template, tri, refs, mapping, outside):
+def insert_table(template, tri, refs, mapping, outside, positions=POSITIONS):
     """Apply exactly the production list of face permutations, retaining the cone tets."""
-    cells = [mapping[i] for i in packet_indices(*POSITIONS)]
+    cells = [mapping[i] for i in packet_indices(*positions)]
     result = R.Triangulation3(tri)
     previous = FaceTable(tri, refs)
     saved = {}
@@ -72,7 +72,7 @@ def insert_table(template, tri, refs, mapping, outside):
         tet = tri.tetrahedron(i)
         for j in range(4):
             saved[previous.names[tet.vertex(j).index()]] = i, j
-    for i in (cells[0], cells[4], cells[8]):
+    for i in cells[::4]:
         saved[previous.names[tri.tetrahedron(i).vertex(3).index()]] = i, 3
     assert saved.keys() == refs.keys()
 
@@ -86,8 +86,8 @@ def insert_table(template, tri, refs, mapping, outside):
             if other.index() in outside:
                 banks[i, f] = other.index(), tet.adjacentGluing(f)
             tet.unjoin(f)
-    assert len(banks) == 12
-    cells.extend(result.newTetrahedron().index() for _ in range(64))
+    assert len(banks) == len(template.exterior)
+    cells.extend(result.newTetrahedron().index() for _ in range(template.extra))
     for i, f, j, perm in template.interior:
         result.tetrahedron(cells[i]).join(f, result.tetrahedron(cells[j]), perm)
     for i, f, k, h, transition in template.exterior:

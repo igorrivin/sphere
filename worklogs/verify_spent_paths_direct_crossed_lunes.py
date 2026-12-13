@@ -45,16 +45,22 @@ def spent_path(table, q, g, a, b, spent):
     return faces[::-1], [g, *role_path[:0:-1]]
 
 
-def crossed(tri, refs, q, g, a, b):
+def crossed(tri, refs, q, g, a, b, *, gate_faces=None):
     roles = tetra_roles(tri, refs)
     tab = FaceTable(tri, refs)
+    if gate_faces is None:
+        left, = tab.lookup((q, g, a))
+        right, = tab.lookup((q, g, b))
+        gate_faces = (left, right)
+    assert len(gate_faces) == 2
+    for tip, face in zip((a, b), gate_faces):
+        assert set(face[2]) == {q, g, tip}
     for swap in (False, True):
         out = R.Triangulation3(tri)
         shell = [(out.newTetrahedron().index(), (q, g, a, b)) for _ in range(2)]
         for k in (0, 1):
             glue(out, (shell[0][0], k, shell[0][1]), (shell[1][0], k, shell[1][1]))
-        for v, f in ((a, 3), (b, 2)):
-            (side,) = tab.lookup((q, g, v))
+        for (v, f), side in zip(((a, 3), (b, 2)), gate_faces):
             i, old_f = side[:2]
             tet = out.tetrahedron(i)
             j, h = (

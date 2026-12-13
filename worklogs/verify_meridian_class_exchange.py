@@ -4,9 +4,10 @@ from argparse import ArgumentParser
 from collections import defaultdict
 
 from verify_dividing_the_alphabet_direction import directions, vertices
+from verify_duplicated_pole_gap_write import write as write_at_clock_gap
 from verify_readable_pair_on_slit_stock import at, fresh_write
 from verify_renewable_midpoint_spares import subdivide_ear
-from verify_socket_hopf_band import fold
+from verify_socket_hopf_band import R, fold
 from verify_two_pole_payload_sweep import polygon_stock, vertex
 
 
@@ -34,10 +35,10 @@ def classes(tri, n, survivors):
     return groups
 
 
-def extension_edges(tri, n, groups):
+def extension_edges(tri, n, groups, sites):
     # All three phases contain these same two unchanged four-sector product intervals.
     result = []
-    for h in (5, 12):
+    for h in sites:
         gap = 3*h+2
         cells = [tri.tetrahedron(r*n+gap) for r in range(4)]
         edge = cells[0].edge(1, 3)
@@ -50,7 +51,7 @@ def extension_edges(tri, n, groups):
     return result
 
 
-def paths(tri, n, arcs):
+def paths(tri, n, arcs, sites, assignments):
     names = [vertex(tri.tetrahedron(k-1), 1) if k % 3 == 1
              else vertex(tri.tetrahedron(k), 3) for k in range(n)]
     clock = []
@@ -88,22 +89,82 @@ def paths(tri, n, arcs):
         ring.extend(join(a, b)[:-1])
     assert len(set(ring)) == len(ring)
     circle_edges = {frozenset((a, b)) for a, b in zip(ring, ring[1:]+ring[:1])}
-    for h in (5, 12):
+    for h in sites:
         edge = tri.tetrahedron(3*h+2).edge(1, 3)
         assert frozenset(vertices(edge, 2)) in circle_edges
-    r1, r2 = [join(names[3*a+2], names[3*b+2]) for a, b in [(7, 3), (8, 2)]]
+    r1, r2 = [join(names[3*a+2], names[3*b+2]) for a, b in assignments]
     assert set(r1).isdisjoint(r2)
     for r in (r1, r2):
         assert set(r) & set(ring) == {r[0], r[-1]}
     # Every original numbered vertex occurs in order, even across the repaired gap.
     assert [v for v in ring if v in set(names)] == names
-    return len(ring), len(r1)-1, len(r2)-1
+    return ring, r1, r2
 
 
-def verify(recognise):
-    n, small = 51, {4, 5, 6}
-    survivors = set(range(16))-{2, 3, 7, 8}
-    large = survivors-small
+def all_continuations(stock, n, survivors, full_class, routes, recognise, signatures):
+    # Use only corner witnesses outside the source's four replaced tetrahedra.
+    for i in sorted(survivors):
+        gap = 3 * i + 1
+        excluded = {row * n + gap for row in range(4)}
+        poles = {vertex(stock.tetrahedron(cell), c) for cell in excluded for c in (0, 2)}
+        assert all(poles.isdisjoint(r) for r in routes)
+        witnesses = {}
+        for route in routes:
+            for v in route:
+                occ = next(e for e in stock.vertex(v).embeddings()
+                           if e.simplex().index() not in excluded)
+                witnesses[v] = occ.simplex().index(), occ.vertex()
+        large, = [s for s in (0, 1) if (i, 'source', s) in full_class]
+        a, b = [vertex(stock.tetrahedron(gap), c) for c in (3, 1)]
+        pos = routes[0].index(a)
+        assert routes[0][(pos + 1) % len(routes[0])] == b
+        for j in sorted(survivors - {i}):
+            tri = R.Triangulation3(stock)
+            h = 3 * j + 2
+            hub, mids = write_at_clock_gap(tri, n, gap, h, large)
+            z = at(tri, hub)
+            ring, r1, r2 = [[at(tri, witnesses[v]) for v in r] for r in routes]
+            ring.insert(pos + 1, z)
+            r3 = [z, *(at(tri, f) for f in mids), at(tri, (h, 3))]
+            edges = {frozenset(vertices(e, 2)) for e in tri.edges()}
+            for r in (ring, r1, r2, r3):
+                assert len(set(r)) == len(r)
+                assert all(frozenset((x, y)) in edges for x, y in zip(r, r[1:]))
+            assert frozenset((ring[-1], ring[0])) in edges
+            assert all(set(r) & set(ring) == {r[0], r[-1]} for r in (r1, r2, r3))
+            assert set(r1).isdisjoint(r2) and set(r1).isdisjoint(r3) and set(r2).isdisjoint(r3)
+            assert ring[(pos + 2) % len(ring)] == at(tri, witnesses[b])
+            assert tri.size() == stock.size() + 46
+            if signatures is not None:
+                signatures.add(tri.isoSig())
+            if recognise:
+                tri.simplify()
+                assert tri.isSphere()
+
+
+def verify(recognise, continuations=False, unmarked=False, expand=(0, 0)):
+    added_a, added_b = expand
+    assert added_a >= 0 and added_b >= 0
+    added = added_a + added_b
+    n = 51 + 3 * added
+
+    def shifted_slot(slot):
+        return slot + (3 * added_a if slot > 17 else 0) + (3 * added_b if slot > 38 else 0)
+
+    def shifted_site(h):
+        return (shifted_slot(3 * h + 2) - 2) // 3
+
+    def shifted_cell(k):
+        if k >= 204:
+            return k + 4 * (n - 51)
+        row, slot = divmod(k, 51)
+        return row * n + shifted_slot(slot)
+
+    sites = [shifted_site(h) for h in (5, 12)]
+    assignments = [(shifted_site(i), shifted_site(j)) for i, j in ((7, 3), (8, 2))]
+    survivors = set(range(16 + added)) - {h for pair in assignments for h in pair}
+    small = set(range(4, 7 + added_a))
+    large = survivors - small
     tri = polygon_stock(n)
     arcs = {}
 
@@ -119,19 +180,19 @@ def verify(recognise):
         arcs[gap] = arc
         return arc
 
-    polar_write(7, 3, 0)
+    polar_write(*assignments[0], 0)
     initial = classes(tri, n, survivors)
-    extension_edges(tri, n, initial)
-    arc = polar_write(8, 2, 1)
+    extension_edges(tri, n, initial, sites)
+    arc = polar_write(*assignments[1], 1)
     s, t = [at(tri, f) for f in arc[1:3]]
     spare, = directions(tri, s, t)
     k, c, _ = subdivide_ear(tri, spare, s, t, 2)
     v = vertex(tri.tetrahedron(k), c)
     s, t = [at(tri, f) for f in arc[1:3]]
     pre = classes(tri, n, survivors)
-    grow = set(extension_edges(tri, n, pre))
+    grow = set(extension_edges(tri, n, pre, sites))
     u, g = [vertex(tri.tetrahedron(i*n-1), 2) for i in (1, 3)]
-    row = [tri.tetrahedron(k).triangle(c).index() for k, c in PANELS]
+    row = [tri.tetrahedron(shifted_cell(k)).triangle(c).index() for k, c in PANELS]
     assert all(tri.triangle(f).edge(c).index() not in grow for f in row for c in range(3))
     p, = set(vertices(tri.triangle(row[0]), 3))-{u, s}
     outer = []
@@ -141,10 +202,10 @@ def verify(recognise):
         outer.append(face.edge(3-names.index(p)-names.index(u)).index())
     pairs = ((g, t), (g, s), (v, s), (v, t))
     inner = [directions(tri, a, b)[0] for a, b in pairs]
-    assert tri.size() == 314 and len(set(row)) == 28
+    assert tri.size() == 314 + 12 * added and len(set(row)) == 28
     assert fold(tri, row, outer, inner, (u, v, p, g, s, t)) == 76
     post = classes(tri, n, survivors)
-    extension_edges(tri, n, post)
+    extension_edges(tri, n, post, sites)
 
     def tagged(group, side):
         return {(i, role, side) for i in group for role in ('source', 'target')}
@@ -159,17 +220,37 @@ def verify(recognise):
     keys = [sig for sig, tags in pre.items() if tags in (sa, lb)]
     assert len(keys) == 2 and keys[0][0] == keys[1][0] and keys[0][2] == keys[1][2]
     assert {s[1] for s in keys} == set(outer)
-    result = paths(tri, n, arcs)
-    assert result == (58, 3, 2)
-    assert tri.size() == 390
+    routes = paths(tri, n, arcs, sites, assignments)
+    for h in sites:
+        gap = 3 * h + 2
+        extension_poles = {vertex(tri.tetrahedron(row * n + gap), c)
+                           for row in range(4) for c in (0, 2)}
+        assert all(extension_poles.isdisjoint(r) for r in routes)
+    result = (len(routes[0]), len(routes[1]) - 1, len(routes[2]) - 1)
+    assert result == (58 + 3 * added, 3, 2)
+    size = tri.size()
+    assert size == 390 + 12 * added
+    if continuations or unmarked:
+        signatures = set() if unmarked else None
+        all_continuations(tri, n, survivors, sa | lb, routes, recognise, signatures)
+        count = len(survivors) * (len(survivors) - 1)
+        print(f'All {count} ordered continuations retained the original clock and both assignments.')
+        if unmarked:
+            if added == 0:
+                assert len(signatures) == count
+            print(f'{len(signatures)} distinct unmarked isomorphism signatures.')
     if recognise:
         tri.simplify()
         assert tri.isSphere()
     print(f'Full class of {len(survivors)} sites after merging {len(small)} and {len(large)}. '
-          f'Clock and assignment lengths {result} in a 390-tetrahedron sphere.')
+          f'Clock and assignment lengths {result} in a {size}-tetrahedron sphere.')
 
 
 if __name__ == '__main__':
     parser = ArgumentParser(description=__doc__)
     parser.add_argument('--recognise', action='store_true')
-    verify(parser.parse_args().recognise)
+    parser.add_argument('--continuations', action='store_true')
+    parser.add_argument('--unmarked', action='store_true')
+    parser.add_argument('--expand', nargs=2, type=int, default=(0, 0), metavar=('R', 'S'))
+    args = parser.parse_args()
+    verify(args.recognise, args.continuations, args.unmarked, args.expand)

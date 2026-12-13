@@ -1,0 +1,57 @@
+# Every matching is realizable by suspended pole routes
+
+Take two numerical circles with a common basepoint and respectively $k$ and $l$ other stations. For any matching of $t$ distinct stations of the first with $t$ distinct stations of the second, in any prescribed order, there is a sphere triangulation containing the two marked circles and the $t$ assignments as pairwise disjoint paths of length two. A deterministic size bound is
+$$
+ N\ \le\ 4(k+l+2)+28t+8t(t-1).
+$$
+If both circles have at least five stations besides the common basepoint, the unmarked triangulation determines the matching up to the two path reversals and exchange of the circles. In particular, all full matchings at balanced width $m$ give at least $m!/8$ isomorphism classes within this size bound. No geometric reset is needed between assignments. The size depends more precisely on the total length of the paths selected in the link of one fixed vertex. [Starting two-register sphere](splicing-two-independent-meridians-and-reopening-the-bridge.md) · [Single suspended port](a-third-independent-assignment-across-a-split-pole.md)
+
+## Slightly separating the corners of a disk
+
+Let $f:D\to M$ be a simplicial map from a triangulated polygonal disk to a PL three-manifold. Suppose it is injective except for finitely many identifications among distinct boundary vertices. At every repeated image vertex require the arcs in its material vertex link contributed by the different preimage corners to be disjoint, including endpoints. The two sides of every face are taken using a consistent orientation of the parametrized disk. Let $D_0$ be an ordinary embedded copy of the same parametrized disk in a PL three-sphere. Slit both face tables and join opposite banks by the given parametrization. The result is PL homeomorphic to $M$.
+
+Here is a local proof that accounts for the repeated corners. Model a tapered thickening of the parameter disk by $D\times[-1,1]$ with each interval over $\partial D$ collapsed to a point. It is a ball $B$, with equatorial disk $D$. There is a copy of $B$ in $M$ with precisely the specified identifications on its rim. Away from the affected vertices take a small transverse interval on each side, tapered to zero at the boundary. In the link sphere of a repeated vertex take disjoint thin disk neighbourhoods of its finitely many corner arcs and cone these neighbourhoods in the material vertex ball, tapering them at the ends of each arc. These sectors meet only at the central vertex and fit the transverse intervals after subdivision. This constructs an embedded copy of the quotient $B/{\sim}$ with the required equator.
+
+In the abstract ball $B$, insert the sphere slit along $D_0$ between the two equatorial banks. That slit sphere is a ball with boundary the double of $D_0$. One way to see this is to take a tapered regular neighbourhood of $D_0$ in the sphere and apply PL Schoenflies. Gluing the two half-balls of $B$ to its two boundary disks again gives a ball with the original outer boundary. A PL homeomorphism relative to this outer boundary descends through the rim identifications. Gluing the unchanged complement back gives the asserted relative homeomorphism. The same proof would require a separate incidence check for repeated rim edges. The routing construction ensures its rim edges are all distinct.
+
+## A connected routing graph with distinct material edges
+
+Start with the two $C_4$-join stocks slit together along $UXR$. Its common vertex $X$ and its original pole $U$ persist. An unspent station $A$ still has its original three faces $PGA,PAU,UAX$, meeting on the true $PA,UA$ edges. The second circle has the corresponding $UXB,UBQ,QBH$ strip. The true $XU$ at a station may change. Keep a graph $H$ in the actual link of $X$. Each vertex is a true direction based at $X$; different vertices may point to the same material pole. Each active link edge comes from a triangular face with a true material edge opposite $X$. Require these opposite edges to be distinct across the active graph. Initially $H$ is the single direction $XU$.
+
+Inductively $H$ is connected and contains the $XU$ direction of every unspent station. All its poles are either the original $U$ or fresh vertices of earlier donors. Choose a simple path of length $d$ in $H$ between the two requested station directions. Take the two three-face end strips and the $d$ intervening triangles at $X$. Consecutive triangles glue along the specified true edges. This parametrizes a polygon with $d+6$ faces. The only possible material repetitions are among its pole vertices. Its interior directions $XU_i$ are distinct by simplicity of the path. Its $d$ rim edges opposite $X$ are distinct by the active-edge invariant. The end strips involve fresh unused station names, the distinct original $P,G,Q,H$ poles, and the original $U$ at both ends. Their edges are distinct from the route's rim edges, each of which has a fresh donor pole at an end. The repeated material pole corners therefore use disjoint sets of true incident directions in their material vertex links. No two consecutive pole vertices are the same material vertex, since every active edge was created with distinct endpoint materials. The disk satisfies the preceding local lemma. For $d=0$ it is the usual six-face port with one common true $XU$ edge.
+
+Cone the polygon boundary from a fresh vertex $W$, making a two-sphere, and suspend the sphere from two fresh apices $M_+,M_-$. This donor has $4d+28$ tetrahedra. Use distinct vertices for different parameter-pole occurrences. After slit-summing, the new edges from $M_+$ to the two chosen stations give the recorded path. An old receipt middle may itself have been used as a pole on the route. It remains a single material vertex on the rim. An old receipt edge has one end at a used station, so it is never an interior edge of any subsequent port. All old receipt edges and clock edges survive. At any unspent station, the three old end faces and their common station edges survive; only the direction $XU$ can move to a daughter.
+
+Update $H$ as follows.
+
+1. Retain every old active edge off the chosen path. At a split direction retain its actual incident daughter. Discard **both copies** of each traversed link edge from the active graph.
+2. Each path direction splits into two true directions, since the two faces of the slit separate its circular edge link. On each bank place a star from the corresponding $XM_\pm$ to every path daughter there. Join both star centres to $XW$.
+3. Each spoke's opposite material edge is new. In particular, when two different parameter vertices map to the same old material pole, their edges to a given fresh apex remain distinct true edges: the apex lies outside the slit and none of its edges is one of the glued edges. All retained old edges still have distinct opposite material edges. This is why the old path-edge copies can safely be discarded.
+
+The two new stars and their common neighbour connect **all** path daughters at distance at most four. In fact the active graph stays a tree. Initially it has a single vertex. In an update each off-path component of the old tree has a unique incident path edge leading into it. It remains attached at a single daughter. The new stars joined through $XW$ form a tree on the daughters and the three fresh directions, so reattaching these components preserves the tree property. In particular the route between requested directions in this active graph is unique for a given history.
+
+## Cost of a schedule
+
+Let $D_s$ be the diameter after $s$ jobs. Collapse the entire new double star to a single point and compare with the old tree with the routed path contracted to a point. These quotient trees agree, including the positions of every off-path attachment. The quotient has diameter at most $D_s$. Any quotient path lifts using its old edges and at most four new star edges, including when either endpoint lies inside the double star. Thus $D_{s+1}\le D_s+4$ and $D_0=0$. At job $s$ the length is at most $4(s-1)$. Adding the initial size and the donor costs proves the displayed quadratic bound.
+
+## Reading every matching from the ordinary edge graph
+
+Assume $k,l\ge5$ and $1\le t\le\min(k,l)$. Discard all labels, edge multiplicities and loops from the final one-skeleton. A write preserves adjacency between old material vertices. Every edge of the donor between two old vertices belongs to the parameter disk, including its rim, and was already present. Slitting duplicates some old true edges but preserves their material endpoints and never identifies two formerly distinct old vertices.
+
+All six original poles $X,U,P,G,Q,H$ occur on the rim of every port. Each of its three fresh vertices $M_+,M_-,W$ therefore sees all six. The only numerical stations in that port are its two requested endpoints, also on the rim. No later write touches either endpoint. The common basepoint $R$ is absent from every port. These observations give the following degrees in the simple graph.
+
+* Each station has its four original pole neighbours and its two circle neighbours. A used station also sees exactly its three fresh vertices. Its degree is six or nine.
+* The basepoint sees all six poles and four circle neighbours, giving degree ten.
+* Each fresh vertex has at most $3t-1$ other fresh neighbours, six poles and two stations. Its degree is at most $3t+7$.
+* Each original pole sees all $3t$ fresh vertices, at least $\min(k,l)$ numbered stations, $R$ and at least two other poles. Its degree is at least $3t+\min(k,l)+3>3t+7$.
+
+Consequently the six highest-degree vertices identify exactly the original poles. Group the nonpoles with exactly four pole neighbours by their four-element neighbourhood. This recovers the two numerical classes, whose induced graphs are precisely the paths $A_1,\dots,A_k$ and $B_1,\dots,B_l$. Among the remaining vertices, $R$ sees both ends of each path. Every other remaining vertex sees one station from each path. Read these pairs and discard their triple repetitions. The resulting matching is intrinsic up to reversing either path and exchanging them. The ambiguity is at most eight, uniformly in the widths, the number of writes, their order and their cost.
+
+Write $F_{k,l,t}(L)$ for the number of distinct labelled matchings admitting at least one schedule of total route length at most the integer $L$. An output of total route length $h$ has exactly $4(k+l+2)+28t+4h$ tetrahedra. Choosing one such realization per matching and then one exact size gives
+$$
+ \max_{0\le h\le L} S_{4(k+l+2)+28t+4h}
+ \ \ge\ \frac{F_{k,l,t}(L)}{8(L+1)}.
+$$
+For $L=2t(t-1)$ the numerator equals $\binom{k}{t}\binom{l}{t}t!$. For balanced full matchings, obtaining $\exp(c m\log m)$ distinct matchings with total length $o(m\log m)$ would already imply superexponential sphere growth. The order can be optimized separately for each matching, since the inverse reads the unordered set of pairs.
+
+The [corner-flag verifier](verify_arbitrary_length_pole_routes.py) checks true-edge injectivity, keeps the actual old triangles off each route, and reads every earlier assignment after each operation. With `--unmarked` it reconstructs the triangulation from its isomorphism signature and decodes the matching from that copy's simple edge graph. At width eight with seed 35 it uses lengths $0,4,2,7,3,2,8,2$ and encounters seven repeated rim-vertex identifications. Regina recognizes the resulting 408-tetrahedron sphere.

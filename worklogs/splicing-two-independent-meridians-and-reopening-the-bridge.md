@@ -1,0 +1,47 @@
+# Splicing two independent meridians and reopening their bridge
+
+For $k,\ell\geq2$ a sphere with $4(k+\ell+2)$ tetrahedra carries two numerical registers of lengths $k$ and $\ell$. Any ordered choices of distinct $i,h$ in the first register and distinct $j,v$ in the second give a sphere with 72 extra tetrahedra in which two disjoint two-edge paths record $(i,j)$ and $(h,v)$ on the original numerical circles. The bridge for the second assignment can be reopened while retaining the first. All costs are independent of the four chosen indices.
+
+## The six-face disk
+
+Slitting closed triangulated spheres along embedded two-sided disks, then gluing the two banks of the first slit to opposite banks of the second, gives their connected sum. The boundary of either slit is the double of its disk, a sphere. Thickening the slit realizes excision of a ball, so the result is $S^3$. Identical disk triangulations allow cross-gluing the exposed face occurrences without adding tetrahedra. Boundary edges of the disk acquire the combined sectors from the two summands; interior edges acquire separate copies on its two banks.
+
+For the first register use the join of the equatorial square $XUPG$ with the cyclic polygon $R_A,T_1,\ldots,T_k$. For the second use $XUQH$ and $R_B,S_1,\ldots,S_\ell$. Use single-face slits at $UXR_A$ and $UXR_B$, matching the letters. There is one true $UX$ edge and one common origin $R$. The numerical polygon edges survive. Use the original positive cyclic direction and an origin to number each register.
+
+For any $T=T_i$ and $S=S_j$ take the triangles
+
+$$PGT,\quad PTU,\quad UTX,\quad UXS,\quad USQ,\quad QSH.$$
+
+They form a disk with eight boundary edges. Its interior edges, in order, are $PT,UT,UX,US,QS$. All eight vertices are distinct. The original product sectors give the required true edge identifications, including the common $UX$ across the first slit sum. Its four fixed numerical meridian rays $PU,PG,QU,QH$ lie on the boundary. Thus the disk exists for *every independent pair* $(i,j)$ on the same starting triangulation.
+
+For the new summand take the same construction with two four-station polygons, using their first non-origin stations for $T',S'$. This sphere has 32 tetrahedra. Glue it to the old host along the two six-face disks, matching each letter. The new origin $R'$ lies outside the disk. The two actual polygon edges $T'R'$ and $R'S'$ give a path $T_i,R',S_j$ with a private interior vertex. No old numerical polygon edge was a slit edge.
+
+## Reopening the same bridge for a second arbitrary pair
+
+After the data splice the interior $UX$ has two daughters. The two old triangles $UXR$ form a disk with precisely those two edges as its rim. Indeed, around the former $UX$ the triangles $UXR$ are the two boundaries between the first and second register sectors. Cutting at the $UT_iX$ and $UXS_j$ occurrences puts one old $UXR$ triangle on each daughter. Their other sides $UR$ and $XR$ remain pairwise identical. The same observation applies to the two faces through the new origin $R'$.
+
+Apply the [two-triangle bigon fold](verify_folding_an_embedded_bigon.py) to the **old-origin** disk. This costs eight tetrahedra and reidentifies the two true $UX$ edges. The interior origin $R$ splits. Its link before the first sum consisted of the two register links cut along the two copies of the $UX$ edge. The old-origin bigon separates them along this very cut. The two old polygon neighbors from each register consequently stay on one daughter of $R$, giving a separate intact circle for each register. The data path through $R'$ misses the old-origin disk. Both its physical edges and its interior vertex survive.
+
+For unused symbols every one of the six faces still meets the proper working rays. The four fixed rays lay on the data-disk boundary and miss the interior of the return disk. Each of the two desired $UX$ occurrences that a future pair might require now lies on the same restored edge. A second copy of the 32-tetrahedron summand therefore writes any remaining $(h,v)$. Its own private origin supplies a two-edge path disjoint from the first, and both numerical circles survive. Fixed colors for the two circles, their origins, orientations and the marked two-edge data paths read the pair relation without any history of tetrahedral labels. They suffice even if the ordering of the two writes is forgotten.
+
+The [native verifier](verify_two_choice_meridian_splice.py) checks the embedded six-face disk through true edge occurrences, the two alternative bigons, both origins and the disjoint final paths. With $k=3,\ell=4$ it checks all 72 ordered two-write histories and independently recognizes each output as a sphere using `--recognise`. In this scheme, folding at the new origin $R'$ splits the latest receipt. Preserving the marked relation beyond the two-write construction needs another return disk compatible with both existing assignments.
+
+## Counting the unmarked outputs
+
+The number of pairwise non-isomorphic, completely unmarked outputs from this one stock is
+\[
+  \Theta\!\big(k(k-1)\ell(\ell-1)\big).
+\]
+The implicit constants are absolute. In particular a stock with $m$ names on each circle has quartically many distinct continuations at a total addition of 72 tetrahedra.
+
+To bound the multiplicity, take the unoriented edge multigraph of the final triangulation. Only the six original equatorial vertices $U,X,P,G,Q,H$ can have unbounded degree. Each other original vertex has at most sixteen incident tetrahedral corners in the stock, including the original common origin. The two added spheres and the fold bring only 72 more tetrahedra. The gluings identify a selected old station only with the corresponding station of a new summand, and the fold splits the common origin. No two distinct original numerical stations are fused. Each remaining vertex outside those six is therefore incident with at most $16+4\cdot72$ corners. Its graph degree is at most three times this bound, counting loop ends.
+
+Delete all vertices of degree greater than 1000. The two numerical circles and both two-edge paths survive. So do both private cone apices of the old-origin fold. Each daughter of the origin is adjacent to the apex of its own bank and to its two neighbours on its circle. The apex is off both numerical circles and the second splice misses that edge. Both origins therefore have degree at least three in the remaining graph. The four data endpoints likewise have the two circle incidences and their edge to a private path centre.
+
+Every unused ordinary station initially has just its two circle neighbours and its four equatorial incidences. Its star is unaffected except for the identification of equatorial directions. A surviving equatorial vertex can be adjacent to at most 1000 such stations. Hence, outside at most $6\cdot1000$ ordinary stations and the fixed set of vertices in the two additions, their attachments and the origin fold, the remaining graph has degree two. Suppress the degree-two chains in components containing a vertex of degree at least three, retaining loops and parallel edges. This leaves a bounded number of edges because both the number and the degrees of the unsuppressed vertices are bounded independently of the register lengths.
+
+Both circles and both joining paths traverse whole chains between unsuppressed vertices. Thus a given graph has only boundedly many possible choices for those four routes and for the two origins, assignments of circle roles and directions. For a choice of routes retain the original chain lengths. Starting at the origin in its chosen direction gives the numerical label of each of the four endpoints exactly, since no station was inserted on either circle. There are at most two orders for the two recovered pairs. This bounds the number of histories per unmarked triangulation by an absolute constant; counting the $k(k-1)\ell(\ell-1)$ histories proves the claim. [Related argument for a clock with extra stations](exchanging-two-blocks-of-active-meridians.md#forgetting-every-mark-at-arbitrary-width)
+
+At $k=4,\ell=5$ the 240 histories yield exactly 120 unmarked isomorphism signatures on 116 tetrahedra, each with multiplicity two. Run the verifier with `--left 4 --right 5 --signatures --recognise` to reproduce the count and recognize the outputs.
+
+The counting step also gives a sparse version. Suppose a construction retains two directed numerical circles with identifiable origins and $t$ joining paths with distinct endpoints and private, mutually disjoint interiors. Assume some fixed degree cutoff preserves this graph, leaves the origins and path endpoints of degree at least three, and leaves at most $O(t+1)$ vertices of degree different from two in its components. Then an unmarked triangulation admits at most $\exp(O(t+1))$ different *sets* of numerical assignments for these register sizes, provided numbering follows all vertices of each circle from its origin. Indeed the suppressed graph has $O(t+1)$ edges. Colour each whole chain according to its role on either circle or on a joining path, or leave it unused. The two origins and directions have only $O((t+1)^2)$ choices. Each coloured path component pairs its own endpoints, so the individual paths need no names. These hypotheses hold here for $t=2$. They isolate the geometric task for a longer construction: its successive repairs must retain the readout on the two circles.

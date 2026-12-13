@@ -40,3 +40,15 @@ Any assignment of source groups to ordered targets with \(V\le Cn\) has \((r!)^m
  \le \left[e^2\left(1+\frac{C+1}{2}\right)\right]^n .
 \]
 The estimate uses \(r!\ge(r/e)^r\) and is uniform in the common group size. It bounds the strategy of paying for every sensor occurrence in these reversed islands. Preserving only the distinguished first sensor incidence after compression has a different cost. The first-sensor rule specifies which incidence that construction would have to retain.
+
+## Counting with only some adjacent pairs of sources
+
+Suppose \(A\) of the \(n!\) bijections from linear source positions to numerical target positions produce spheres of size at most \(T\). Assume a marking with at most \(d^T\) readings per sphere recovers the numerical target list and an unordered family of \(k\) disjoint pairs in that list. For each pair its two sources must have been consecutive on the original source list. Which \(k\) adjacent pairs survive may depend on the input. The sphere need not remember their source positions, orientations, or order among the other pairs. Then
+\[
+       \sum_{N\le T} S_N \ \ge\
+       \frac{A}{d^T\,2^k(n-k)!},\qquad 0\le 2k\le n .
+\]
+
+Indeed fix one output reading and contract each of its \(k\) target pairs to a block. There are \(n-k\) distinct objects. Ordering the objects and orienting each block specifies the entire source-to-target bijection. This gives the stated upper bound on the number of inputs per reading. If more than \(k\) pairs survive, retain the first \(k\) in order of smaller target member. A root and orientation on a cyclic target list cost at most \(2n\) readings, absorbed in the marking factor when \(T\) is at least linear in \(n\). For cyclic sources one may instead multiply the fibre bound by \(n\) by choosing a starting position.
+
+In particular if \(A\ge n!\exp(-O(n))\) and \(T=O(n)\), then the logarithm of the cumulative sphere count is at least \(k\log n-O(n)\), since \(n!/(n-k)!\ge(n/2)^k\). Just \(k\asymp n\log^* n/\log n\) such pairings would give the iterated-log gain. This estimate concerns the observable pairs after the sphere filling. In a construction with a common sensor, two surviving printer traces joined in one available angular sector could mark a pair. A new construction still has to exhibit enough such disjoint connections and pay for their incidences.

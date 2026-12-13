@@ -48,3 +48,7 @@ $$
                      \sum_{N\le aT_g} S_N \ \ge\ L_g/b^{T_g}.
 $$
 The proof absorbs the sum over the possible lens-space sizes into the exponential factor. For example, $T_g=O(g\log g/\log^*g)$ on $\exp(\Omega(g\log g))$ distinct graphs would transfer the iterated-log gain. This condition asks for an abstract minor in the quotient mesh; it does not require the given native triangulation, its ribbon map, or the branch set to be recoverable. The double branched quotient above establishes the topology. A bound on the size of triangulations displaying these minors is still needed.
+
+## Converse using a graph on the tetrahedral flags
+
+Every \(N\)-tetrahedron sphere is recoverable from a trivalent one-face abstract graph of genus \(36N+1\), with at most exponential multiplicity. This graph occurs as a minor in a sphere triangulation of \(O(N)\) tetrahedra. The corresponding lens-space minor criterion can use arbitrary subcubic graphs, including disconnected ones. [Construction, inverse and size inequalities](cubic-graph-minors-equivalent-to-sphere-growth.md)

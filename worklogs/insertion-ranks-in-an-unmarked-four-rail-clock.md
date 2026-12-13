@@ -35,3 +35,26 @@ The expectation is over the whole branching process. A single long history with 
 ## Letting an earlier centre serve as the marker
 
 For the growth criterion one may also use an earlier centre in the role of $D$ whenever its actual four-face chart exists. Keep $X,H,U$ fixed. Require the preceding centre to occur either as that marker itself or on the extra clock face. The new centre still has exactly one ordinary numerical neighbour. Among earlier centres it is joined to at most two, namely the marker and its chronological predecessor. Mark the five original fixed vertices with their roles. This takes at most $(4N)^5$ choices on an output of $N$ tetrahedra. The neighbours of $V$ still identify all numerical stations and their path. There are at most $2t$ edges between the remaining $t$ centres. Specifying a subset forming the chronological path takes at most $2^{2t}$ choices and reading the two path orientations costs a factor of at most four. Subdivisions can again be confined to the genuine numerical edges. Thus the logarithmic loss in reading this wider class is $O(t+\log N)$. The possible sizes for $t$ symbolic writes lie between $4(2t+2)+8+8t$ and $18t+14$, so picking one exact size costs another $O(\log t)$ in the logarithm. An arbitrarily slowly diverging average gap entropy would suffice for this variant as well.
+
+## A summable prefix code permits arbitrarily old parents
+
+There is another way to relax chronology while keeping the exact size $18t+14$. Keep $D$ fixed, and in the fifth face use **any** earlier centre accessible to the new target. Each noninitial centre now sees exactly one earlier centre, its chosen parent. The graph on the centres is a tree. Each centre has its own numerical neighbour, so the final tree is indexed by its stations even if the order of its construction is forgotten. This immediately counts distinct indexed parent trees when the target order is prescribed.
+
+For free insertion ranks one can account for the extra order information at its actual cost. Fix a positive sequence $w(d)$ on the positive integers with sum one. At a history of length $j\ge1$, let $g_{j,d}$ count the different gaps reachable by using the centre born at time $j+1-d$ as parent. Fix one valid chart for each permitted gap-parent pair. Define
+$$
+ A_j=\sum_{d=1}^j w(d)g_{j,d}.
+$$
+Choose a gap-parent pair with probability $w(d)/A_j$. The initial write has one gap. Retaining the two daughter choices with the immediately preceding parent guarantees continuation. Then
+$$
+ \log S_{18t+14}\ \ge\
+ \sum_{j=1}^{t-1}\mathbb E[\log A_j] -
+ \log\!\bigl(2t[4(18t+14)]^5\bigr).
+$$
+
+To prove this, give a history weight $\prod_j w(d_j)$. An unmarked output has at most $2t(4N)^5$ choices of the five original vertex roles, numerical orientation and root centre. With these fixed, recover the tree and orient it from its root. Put a positive integer on each oriented edge, the birth time of the child minus that of its parent. This vector recovers all birth times by sums along root paths from time one. The chronological station list then gives each insertion rank, and the rooted tree gives the parents. Thus two histories of the deterministic chart rule mapping to the same marked output have different vectors. The total product weight of *all* vectors on its $t-1$ edges is one, including those that do not give valid time orders. This bounds the total history weight by $2t(4N)^5 S_N$. On the other hand the choice probabilities give its exact value as $\mathbb E[\prod_j A_j]$. Taking logarithms and applying Jensen's inequality proves the claim.
+
+One explicit choice with a long tail is
+$$
+ w(d)=\frac{1}{\log_2(d+1)}-\frac{1}{\log_2(d+2)}.
+$$
+The sum telescopes to one. An attachment to a parent $d$ writes back therefore costs $-\log_2 w(d)=\log_2 d+2\log_2\!\log_2 d+O(1)$ bits at large $d$. This charge is only for recovering birth order; every attachment still uses the same ten tetrahedra. A sparse set of returns to old parents can be used whenever the extra accessible gaps compensate for their prefix lengths. No divergence estimate for this weighted branching process is assumed.

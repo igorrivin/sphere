@@ -64,3 +64,35 @@ For perspective, suppose only \(r\) disjoint prescribed pairs among \(g\) labell
     =\frac{2^g\binom{g}{r}}{(r+1)\binom{2(g-r)}{g-r}}\le 4^g .
 \]
 For this estimate the numerical pair-assignment multiplicity alone therefore pays for the last handles. Genuine gains remain available from admitting crossing matchings without erasing the two orders.
+
+## How few additional adjacencies would suffice
+
+Restrict the original \(y\)-order to a packet of all odd sites followed by a packet of all even sites. Order each packet independently. With fixed numerical pairs as above there are \((r!)^2\) choices. Suppose the resulting genus-\(r\) handlebody determines the ordered even packet with its numerical pair names. In the odd packet suppose it identifies only \(h\le r/2\) vertex-disjoint adjacencies, giving the two pair names in each such adjacency. Both readings must be available from finite incidence marks, for example by equality of the spot loops in homology. The locations of the adjacent pairs among the other odd sites may be forgotten.
+
+For any such output, contract the known adjacent pairs on the unknown odd list to blocks. The \(r-h\) distinct remaining blocks can be ordered in at most \((r-h)!\) ways, and each of the \(h\) pairs has at most two orientations. This bound also applies when different outputs reveal different sets of adjacencies. For a uniform cut size \(t\) and the full input stock one obtains
+\[
+  \log\sum_{n\le5t} S_n
+  \ \ge\ \log\frac{(r!)^2}{(2r-1)!!\,2^h(r-h)!}-O(t)
+  \ \ge\ h\log r-O(t+r).
+\]
+Here \(r!/(2r-1)!!=2^r/\binom{2r}{r}\ge 2^{-r}\) and \(r!/(r-h)!\ge(r/2)^h\). A subfamily contributes its logarithmic fraction as a further additive term. Consequently at linear size, retaining just \(\lceil r\log^*r/\log r\rceil\) such adjacencies gives the desired iterated-log gain, provided enough two-packet inputs survive. This version allows almost all positions in the odd packet to lose their original neighbours.
+
+### Using one extra handle per triple of adjacent odd sites
+
+Group \(3h\) sites of the odd packet into \(h\) disjoint consecutive triples, with \(h\le r/3\). Knowing the *unordered* sets of three numerical names suffices here. The unknown odd word has at most \(6^h(r-2h)!\) expansions of these blocks and its singletons. A rank-\((r+h)\) output can afford these extra handles. Relative to rank \(r\) the disk-pairing allowance increases by
+\[
+   \frac{(2(r+h)-1)!!}{(2r-1)!!}=\prod_{j=1}^h(2r+2j-1)\le(3r)^h .
+\]
+The full \((r!)^2\) family therefore leaves at least \(h\log r-O(t+r)\) in the sphere log count: the recovered triples save \(2h\log r-O(r)\) and the extra handles use at most \(h\log r+O(r)\).
+
+Here is a homological test for such a triple, allowing its three old faces to disappear. Work over \(\mathbb F_2\). In a handlebody \(H\) after the comparisons, write \(o_i,e_i\) for the material odd and even spot loops of numerical pair \(i\); their classes are equal and the \(r\) even classes are independent. Let \(D_i\) be a two-chain in \(H\) with boundary \(o_i+e_i\). Drill \(h\) disjoint proper arcs away from all these loops. Assume the arcs admit disjoint disks to the boundary, so their exterior \(H'\) is a genus-\((r+h)\) handlebody. Write \(b_1,\ldots,b_h\) for their meridians. Then
+\[
+       [o_i]+[e_i]=\sum_{a=1}^h(D_i\cdot L_a)\,b_a\quad\text{in }H_1(H';\mathbb F_2).
+\]
+Make the two-chain transverse to the properly embedded arcs \(L_a\), with its boundary fixed. Removing the small disks at intersection points adds one meridian to its boundary per intersection. The meridians are independent and span the kernel of \(H_1(H')\to H_1(H)\): excision identifies \(H_2(H,H')\) with one copy of \(\mathbb F_2\) per arc, with these meridian images, while \(H_2(H)=0\) and \(H_1(H,H')=0\).
+
+If the intersection column for each drilled arc has ones precisely on one intended triple, its three differences coincide in \(H_1(H')\). The meridian subspace can be marked by its generating loops without naming individual arcs. Reducing modulo it matches every odd loop to its unique numerical even loop; taking their difference *before* that reduction then recovers the triples. Thus this test uses two-edge site loops and a meridian subspace rather than a separate written label at each odd site. The four-edge restoration already retains the spot loops in tested interleavings. [Interleaved comparisons and surviving loops](restoring-the-black-pole-edge-after-interleaved-comparisons.md)
+
+**All prescribed columns are topologically realizable.** Assume each \(o_i\) has an open interior edge segment traversed once by that loop and avoided by every other marked loop. This holds for distinct two-edge spot loops with private spot centres. Take \(h\) disjoint trivial arcs in a small boundary collar. Choose the chains \(D_i\) in the interior away from that collar, pushing them off the boundary with their loop boundaries fixed. For each requested one in row \(i\), choose a small transverse disk \(E\) meeting the private segment of \(o_i\) once. Choose distinct intersection points for repeated requests and make all such disks disjoint. Run disjoint narrow bands from small successive intervals on the corresponding collar arc to these disk boundaries. Their centre lines can be chosen embedded and disjoint in the complement of the marked loop graph by general position in dimension three, avoiding the other disks by taking the small transverse disks inside disjoint balls and entering only the assigned ball at each tip. A sufficiently narrow thickening gives disjoint bands.
+
+Replace each chosen little arc interval by its detour along the two sides of the band and around the disk. The new system is simultaneously isotopic to the old trivial arcs in \(H\), since each detour slides back across its disk and band in a disjoint neighbourhood. The isotopy may pass through the marked loops; the final arcs are disjoint from them. The old plus new interval bounds the disk with its strip, meeting just \(o_i\) once. The mod-two boundary-intersection formula therefore changes \(D_j\cdot L_a\) by \(\delta_{ij}\). Repeating constructs exactly the requested matrix. This proof puts the remaining cost at the disjoint connecting bands and the complete disk refinement after drilling. It provides no uniform size bound for them.

@@ -63,6 +63,16 @@ Let \(Q^{\rm sym}_{n,S}(p,T)\) count the matrices coming from full symmetric cov
 
 Use the [four-strand packet construction](permutation-packets-in-four-strand-induced-matching-covers.md). For a fixed input size \(v\), it supplies \(k\le29v+6\) and \(k\mid n\). From \(S_v\) distinguishable width-\(k\) tangles it constructs independent choices in each of the \(np/k\) packets, all at size \(C_0np\). Translation by one block adds \(n/k\) to the packet index and preserves the internal position of every strand. Thus the resulting matching has the same least block period as the cyclic word of length \(p\) on the alphabet of \(U=S_v^{n/k}\) choices per block. For \(S_v\ge2\), at most \(pU^{p/2}\) of the \(U^p\) words are periodic with smaller period. The remaining words therefore supply at least \((U^p-pU^{p/2})/p\) full symmetric matrices, giving a degree-root liminf of at least \(S_v^{1/(3k)}\). In the reverse direction every edge union on an \(N\)-tetrahedron sphere specifies at most one anonymous absolute linking matrix. Summing \(2^{6N}S_N\) over \(N\le T\) gives the required bound for any fixed finite exponential sphere rate. This equivalence also applies to the three-component targets because the same four page permutations and the same probe survive their extra half twists.
 
+For the iterated-log question one block already gives a concrete budget. Suppose there are infinitely many odd \(n\) for which at least \(\exp(cn\log n)\) distinct matrices from the single-block stock have representatives using at most
+\[
+ T_n=O\!\left(\frac{n\log n}{\log^* n}\right)
+\]
+tetrahedra, for a fixed \(c>0\). Then at some \(N\le T_n\) the edge-union count gives
+\[
+ \log S_N\ \ge\ cn\log n-6T_n\log 2-\log(T_n+1).
+\]
+These \(N\) are unbounded and \(\log^* N\le \log^* n+O(1)\). Thus \(\log S_N=\Omega(N\log^*N)\) along a subsequence. The same proof gives an infinite unrestricted exponential rate for any budget \(T_n=o(n\log n)\) on a stock of that multiplicity. The construction so far meets the multiplicity hypothesis. Its closed mesh uses \(O(n\log n)\).
+
 ## Finite checks
 
 The verifier enumerates matchings and computes tuple conjugacy orbits from the action on individual sheets. For each indicated sample it also generates all invariant partitions by closing sheet pairs under the four permutations and taking joins. Permanent computations on the divisor graphs independently check the Möbius and orbit formulas. [Block and divisor verifier](verify_four_strand_block_systems.py)

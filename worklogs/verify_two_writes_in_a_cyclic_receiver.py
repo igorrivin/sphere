@@ -155,7 +155,7 @@ def join_receivers(tri, live, ears, rows, first_receipts, receivers):
     return sorted(result)
 
 
-def verify(d, schedule, recognise=False, final_receivers=None):
+def prepare_receivers(d, schedule):
     flat = [s for pair in schedule for s in pair]
     require(d >= 2 and len(set(flat)) == len(flat) and all(0 <= s < d for s in flat),
             'Each sheet may occur at most once, as external source or receiver')
@@ -183,6 +183,11 @@ def verify(d, schedule, recognise=False, final_receivers=None):
             t = tri.tetrahedron(cell)
             require(t.adjacentTetrahedron(3).index() in target and t.adjacentGluing(3) == R.Perm4(),
                     'A recorded station face pairing changed')
+    return tri, ears, rows
+
+
+def verify(d, schedule, recognise=False, final_receivers=None):
+    tri, ears, rows = prepare_receivers(d, schedule)
     root = tri.tetrahedron(ears[0][0][0])
     O, x = (root.vertex(k).index() for k in (0, 1))
     wings = {tri.tetrahedron(c).vertex(2).index() for sheet in ears for pair in sheet for c in pair}

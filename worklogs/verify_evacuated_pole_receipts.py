@@ -205,7 +205,39 @@ def experiment(width, seed, extra):
     return tri, pool_sizes, selected, good
 
 
-def two_payload_experiment(width, seed, extra):
+def spend_spare(tri, small, axis, other_axis, reflect):
+    """Exchange the short print's E–S octahedron and keep E attached to the clock."""
+    c, midpoint = small
+    cell = tri.tetrahedron(c)
+    edge = cell.edge(midpoint, 3)
+    assert edge.degree() == 4
+    e = vertex(cell, midpoint)
+    ring, sectors = [], []
+    for embedding in edge.embeddings():
+        tet, perm = embedding.simplex(), embedding.vertices()
+        v, w, a, b = [perm[j] for j in range(4)]
+        if vertex(tet, v) != e:
+            v, w = w, v
+        ring.append((vertex(tet, a), vertex(tet, b)))
+        sectors.append((tet.index(), v, w, a, b))
+    assert all(pair[1] == ring[(i + 1) % 4][0] for i, pair in enumerate(ring))
+    points = [pair[0] for pair in ring]
+    i = points.index(axis)
+    assert len(set(points)) == 4 and points[(i + 2) % 4] == other_axis
+    step = -1 if reflect else 1
+    names = {points[(i + step * j) % 4]: name for j, name in enumerate(('U', 'P', 'G', 'Q'))}
+    old = {}
+    for (index, v, w, a, b), (first, last) in zip(sectors, ring):
+        labels = [None] * 4
+        labels[v], labels[w], labels[a], labels[b] = 'E', 'S', names[first], names[last]
+        old[index] = labels
+    chart = [('P', 'Q', 'U', 'E'), ('P', 'Q', 'E', 'G'),
+             ('P', 'Q', 'G', 'S'), ('P', 'Q', 'S', 'U')]
+    ids = replace_ball(tri, old, chart)
+    return (ids[0], ids[2]), (ids[0], 3), [(ids[0], 1), (ids[1], 1)]
+
+
+def two_payload_experiment(width, seed, extra, test_spare=False):
     assert width >= 10 and extra >= 1
     tri = polygon_stock(width)
     first = 3
@@ -243,6 +275,20 @@ def two_payload_experiment(width, seed, extra):
         mid, other_mid = mids[1], mids[0]
         printed = large, 3
         remaining.difference_update((small, large))
+        if test_spare:
+            reloads = []
+            # These root corner flags survive the write and retain the chosen U,G identities.
+            axis, other_axis = corner(tri, (k, u)), corner(tri, (k, g))
+            for reflect in (False, True):
+                trial = R.Triangulation3(tri)
+                (left_gate, right_gate), e, _ = spend_spare(trial, mids[0], axis, other_axis, reflect)
+                check_chain(trial, (z, e, mids[1], (large, 3)))
+                a, b = trial.tetrahedron(left_gate), trial.tetrahedron(right_gate)
+                directions = (a.edge(1, 2).index(), b.edge(1, 2).index())
+                row = compatible_pool(trial, width, remaining, vertex(a, 1),
+                                      (vertex(a, 2), vertex(b, 2)), directions)
+                reloads.append(len(row))
+            print(f'After write {time + 1}, spare-root large-side pools {reloads}')
         selected.append((small, large))
     return tri, pool_sizes, selected, [d for d in range(1, width - 1) if free_gap(tri, width, d)]
 
@@ -254,9 +300,13 @@ if __name__ == '__main__':
     parser.add_argument('--extra', type=int, default=12)
     parser.add_argument('--recognise', action='store_true')
     parser.add_argument('--two-payloads', action='store_true')
+    parser.add_argument('--test-spare', action='store_true')
     args = parser.parse_args()
-    run = two_payload_experiment if args.two_payloads else experiment
-    sphere, sizes, selected, gaps = run(args.size, args.seed, args.extra)
+    if args.two_payloads or args.test_spare:
+        sphere, sizes, selected, gaps = two_payload_experiment(
+            args.size, args.seed, args.extra, args.test_spare)
+    else:
+        sphere, sizes, selected, gaps = experiment(args.size, args.seed, args.extra)
     if args.recognise:
         copy = R.Triangulation3(sphere)
         copy.simplify()

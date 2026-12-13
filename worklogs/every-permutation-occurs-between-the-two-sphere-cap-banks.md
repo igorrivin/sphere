@@ -1,0 +1,41 @@
+# Every permutation occurs between the two sphere-cap banks
+
+For each permutation of \(h\) symbols there is a reflected dessin on \(g=2h+1\) sites whose two cap banks have exactly that relative order. A supplied proper pairing tangle of size \(t\) for that order therefore gives a triangulated \(S^3\) containing the rooted dessin in \(O(h+t)\) tetrahedra. The same statement holds for the threefold lift on \(3g\) sites, including arbitrary allowed phase choices. The construction supplies the matching input and the interfaces to the tangle. [Spotted-sphere completion](completing-the-two-window-matchings-in-a-three-sphere.md)
+
+## Choose the order first
+
+Take one site \(f\) and \(h\) abstract pairs \(\{a_i,b_i\}\). Let \(r\) interchange the two sites of every pair and fix \(f\). On all \(g\) sites define the full cycle
+
+\[
+ P=(f,a_1,\ldots,a_h,b_h,\ldots,b_1).
+\]
+
+Given a desired white-bank list \(\pi(1),\ldots,\pi(h)\), define another full cycle
+
+\[
+ K=(f,c_{\pi(1)},\ldots,c_{\pi(h)},r c_{\pi(h)},\ldots,r c_{\pi(1)}),
+\]
+
+where \(c_i\in\{a_i,b_i\}\). Initially any choices are allowed. Both cycles are reversed by \(r\), so \(S=Pr\) and \(U=rK\) are involutions. Each reverses a full odd cycle and thus fixes exactly one site. In particular the undirected graph of the transpositions of \(S,r\) is connected, since their product is \(P\).
+
+Draw the transpositions of \(S,U\) in two colours, retaining parallel edges. Their components are alternating cycles and a single path between the two fixed sites. If the fixed sites coincide this path consists of one isolated vertex. Adding the \(r\)-edges connects the graph. While it is disconnected, choose a pair \(\{a_i,b_i\}\) in two different components and replace \(c_i\) by \(r c_i\). With \(\tau=(a_i\, b_i)\) this replaces \(K\) by \(\tau K\tau\) and \(U\) by \(\tau U\tau\), since \(\tau\) commutes with \(r\). It switches the \(U\)-edges at \(a_i,b_i\).
+
+For two cycles the switch cuts one edge from each and joins the two paths into one cycle. For a path and a cycle, cutting an interior path edge and a cycle edge links the two parts of the original path through the opened cycle. If the chosen path site is \(U\)-fixed, the opened cycle attaches there and the fixed site moves to the other chosen site. This includes an isolated path. Thus each switch decreases the component count by one, and all switches preserve the specified pair order on both halves. The final graph is one alternating path. Its endpoints are the fixed sites of \(S,U\), so \(T=US\) is a full cycle: successive two-step moves visit one parity of path positions in order, turn at a fixed endpoint and visit the other parity on the way back.
+
+Give the \(S\)-fixed site numerical label \(0\) and give its \(T^j\)-image label \(j\). Since \(STS=T^{-1}\), these labels give \(S(j)=-j\), \(T(j)=j+1\) and \(U=TS\). Also \(P=Sr\) and \(TP=rKr=K^{-1}\) are full, as required in the original construction. This produces different rooted inputs from different white lists: from the numbered input recover \(r,P,K\), start each cycle at the unique \(r\)-fixed site \(f\), and read its first \(h\) subsequent sites. The \(P\)-half names the pairs in order and the \(K\)-half reads the white list in those names. With the convention that a port maps input position to output position, the black-to-white permutation is \(\pi^{-1}\); choosing the inverse list realizes any prescribed port permutation.
+
+## Attach a supplied tangle
+
+First take degree \(d=1\), so \(R'=r=R\). Defer all \(h\) second-system two-cycle meridians. The resulting \(W\) is the first handlebody. The same curves form a complete meridian system for \(W\). In the boundary sphere cut along these curves each pair has one black spot and one white spot. At each vertex either of the two incident site leads can be used for its spot. This follows by tracing the two primal crossings of the curve, both with the same sign: the half-edges toward black reach one side, and those toward white reach the other. The unused singleton separates the two banks after compression, and the star at each vertex orders the incident slots by \(P\) and \(K\), respectively, with the orientations chosen above. [Two vertex banks in the cap](completing-the-two-window-matchings-in-a-three-sphere.md)
+
+Choose the \(P\)-first-half incidence for the black spot of each pair and the \(K\)-first-half incidence for its white mate. These choices are independent since the two spots are distinct. The selected spots have exactly the two bank orders just constructed. Root each cyclic bank at the gap before its chosen half, lead the selected spokes to the corresponding ordered end of the supplied tangle, and cap. The unoccupied slots and the star collars cost \(O(h)\). The tangle exterior glued to \(W\) gives \(S^3\) by the spotted-sphere completion. The original rooted middle-level dessin still reads the entire permutation.
+
+More generally use the odd degree-\(d\) lift on \(H=dg\) sites, with its phases chosen so the coarse returns for the lifted \(P\) and \(TP\) are translations by \(1\) and \(2\) on \(\mathbb Z/d\), respectively. All \(d^h\) choices of the nonfixed pair phases are permitted, with the remaining phase fixed by the return. In each transposed coarse pair defer **any one** of its \(d\) fine \(R'\)-transpositions. On each side there are two leads from that spot, with the two distinct coarse residues of the transposition. Pick the lead whose residue lies in the designated half of the corresponding coarse cycle.
+
+Here is a relative triangulated interface which moves each selected lead to any prescribed occurrence of its residue, separately on the two banks. On each complete vertex cycle lay out \(H\) temporary sites in its vertex order, rooting it at an incidence above \(f\). The coarse sequence repeats exactly \(d\) times, making a \(d\)-by-\(g\) array in row-major order. Those \(H\) terminal positions are supplied by an annular star collar, cutting at the root to give the ordered end diameter. Only one position is occupied by a real lead in each chosen column. Complete the array with dummy trajectories, run the rectangular transpose, and apply a cyclic shift within each consecutive packet of \(d\) sites. Choose its shift to move the occupied site to the requested row. Apply the inverse transpose. Each transpose has relative size \(O(H)\), and the disjoint shifts on the \(g\) packets have aggregate size \(O(H)\), including their ordered end charts. Keep only the real trajectories as designated arcs, retaining the ambient triangulation. Each bank uses its own collar, so its chosen rows are independent of the rows on the other bank. [Relative rectangular transpose](adaptive-routing-of-sparse-catalogue-supports.md#relative-port-operations) · [Cyclic shifts in separate packets](grid-braid-page-expanders.md#a-cyclic-shift-of-each-row-with-the-whole-grid-chart-protected)
+
+In particular put every occupied site in the first row. Its \(h\) selected columns occur consecutively immediately after \(f\). Attaching the supplied port there costs \(O(H+t)\) in total. Taking \(d=3\) therefore retains linear overhead for any given \(h\)-permutation. The construction leaves the cost \(t\) of realizing that permutation as a proper tangle as a separate input; the universality of the two orders does not itself supply a subentropy realization of a factorial family.
+
+Consequently, if \(k\) different permutations on \(h\) pairs have such tangles of size at most \(t\), the lift construction gives at least \(k\,d^h\) different rooted dessins in spheres of size at most \(C(dh+t)\). Fix \(h,d\) and choose one coarse input per permutation by the construction. Recovery of the numbered fine involution recovers its reduction modulo \(g\) and its phase on each coarse pair. The coarse input recovers the permutation. The finite-palette subdivision in the completion proof transfers the same count to unmarked sphere triangulations with at most another constant size factor.
+
+The [round-trip verifier](verify_every_coarse_sphere_cap_permutation.py) constructs both cycles from the requested order, checks every switch and recovers the port from the final numerical numbering. It also tracks independently chosen occurrences on both lifted banks.

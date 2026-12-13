@@ -77,7 +77,7 @@ def cross_pair(tri, ears):
     require(tri.isValid() and tri.isClosed(), 'The two-face reflection must preserve the manifold')
 
 
-def subdivide_ear(tri, axis, O, x):
+def subdivide_ear(tri, axis, O, x, expected_degree=10):
     """Subdivide one true edge, retaining every other tetrahedron and its index."""
     incident = {}
     for em in tri.edge(axis).embeddings():
@@ -87,7 +87,8 @@ def subdivide_ear(tri, axis, O, x):
             a, b = b, a
         require(tet.vertex(a).index() == O and tet.vertex(b).index() == x, 'Ear endpoints')
         incident[tet.index()] = (a, b)
-    require(len(incident) == tri.edge(axis).degree() == 10, 'Degree ten with distinct incident tetrahedra')
+    require(len(incident) == tri.edge(axis).degree() == expected_degree,
+            'Expected edge degree with distinct incident tetrahedra')
     old = {}
     for cell in incident:
         tet = tri.tetrahedron(cell)

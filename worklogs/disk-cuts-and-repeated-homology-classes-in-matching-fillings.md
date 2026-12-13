@@ -22,6 +22,20 @@ If the cut ball itself identifies \(h\) pairs of disk copies from finite marks, 
 \]
 Thus at linear cut size it would suffice to identify \(\lceil k\log^*k/\log k\rceil\) original disk pairings. The [normal meridian construction](short-normal-meridians-after-the-interleaved-comparisons.md) supplies the small cut size for completed unmodified comparison sequences. A second counting argument uses only short *boundary* meridians and one cap for many independent pieces. [Boundary amplification](amplifying-handlebody-inventories-with-short-boundary-meridians.md)
 
+### Reading only prefixes of the partner names
+
+It can suffice to identify **no individual disk pair at all**. Suppose there are at least \(r!\exp(-Ar)\) distinct rank-\(r\) input handlebodies with a common bound \(t\) on the disk refinement. In every cut ball give the two shores different finite marks, so that each disk has one copy on each shore. Suppose the finitely marked ball determines a partition of each shore into \(b\) nonempty blocks, each of size at most \(q\). Require only that the true disk pairing maps each whole block onto some whole block. The two partitions may depend on the input. In particular the ball need not supply block names, an order on the blocks, or their correspondence. Then
+\[
+   \log\sum_{n\le5t} S_n
+       \ \ge\ r\log(r/q)-\log(b!)-O(t+r).
+\]
+
+Indeed for any given ball and allowed finite marking there are at most \(b!\) ways to match its blocks. With block sizes \(r_a\) on the first shore, there are at most \(\prod_a r_a!\le q^r\) bijections inside the matched blocks. The disk identifications and input markings contribute at most \(\exp(O(t))\) as above. Dividing the stock by these inverse multiplicities and using \(r!\ge(r/e)^r\) proves the inequality. If both shores have the same multiset of sizes, the first factor can be sharpened to \(\prod_j m_j!\), where \(m_j\) counts the blocks of size \(j\). If only a fraction of the input stock admits such partitions, its logarithm must also be included.
+
+For \(t=O(r)\), take \(b=2^{\lceil\log^*r\rceil}\) and \(q=\lceil 2r/b\rceil\). Then \(r\log(r/q)=\Omega(r\log^*r)\) while \(\log(b!)=o(r)\). This gives the desired gain even with roughly \(r/b\) candidates for *every* partner. More generally, any unbounded \(b=o(r)\) with \(q=O(r/b)\) gives a superexponential lower bound along the corresponding sizes. One possible linear-cost readout is two geometrically ordered shores with a finite flag at the start of each block. The outstanding geometric condition is that the pairing respects the resulting two partitions on a sufficiently large stock. Restricting an arbitrary bijection to match two **prescribed** equal-size partitions leaves just \(b!( (r/b)! )^b\) bijections when \(b\) divides \(r\), which can spend the full gain. The partitions must be obtained from the geometry with the stated multiplicity allowance.
+
+The partners allowed by a geometric test can also overlap. Suppose a marked cut ball gives at most \(K\) candidate bipartite graphs on its shores, and one contains the true pairing. In each graph let \(d_i\) be the degree of the \(i\)-th disk on the first shore, discarding graphs with an isolated vertex. The matchings in a graph number at most \(\prod_i d_i\), by choosing a partner separately in each row. Thus any uniform lower bound \(L\) on \(\sum_i\log(r/d_i)\) yields \(\log\sum_{n\le5t} S_n\ge L-\log K-O(t+r)\) under the same stock assumption. An overlap between candidate lists or a changing size from site to site poses no additional geometric requirement.
+
 ## A lower-bound target requiring only three equal homology classes at a time
 
 Take \(g=sk\) sites in cyclic order and partition them into \(k\) anonymous classes of size \(s\). There are

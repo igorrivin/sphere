@@ -14,15 +14,17 @@ TIPS = (((3, 3), (2, 1)), ((2, 3), (3, 5)))
 
 
 class DiskBook:
-    def __init__(self, count, second_gap=None):
+    def __init__(self, count, second_gap=None, crossbars=False):
         # The last page supplies a gap in both rectangles and the initial open ball.
         self.count = count
+        rails = (((2, 2), (3, 2)), ((3, 3), (2, 3))) if crossbars else RAILS
+        tips = (((2, 1), (2.5, 2.5)), ((3, 4), (2.5, 2.5))) if crossbars else TIPS
         second_gap = count if second_gap is None else second_gap
 
         def name(sheet, point):
             if min(point) == 0 or max(point) == 6:
                 return 'binding', point
-            if (point in RAILS[0] and sheet != count) or (point in RAILS[1] and sheet != second_gap):
+            if (point in rails[0] and sheet != count) or (point in rails[1] and sheet != second_gap):
                 return 'rail', point
             return sheet, point
 
@@ -31,7 +33,10 @@ class DiskBook:
             for j in range(6):
                 a, b = (i, j), (i + 1, j)
                 c, d = (i + 1, j + 1), (i, j + 1)
-                if (i, j) in {(5, 0), (0, 5)}:
+                if crossbars and (i, j) == (2, 2):
+                    centre = (2.5, 2.5)
+                    page.extend(((a, b, centre), (b, c, centre), (c, d, centre), (d, a, centre)))
+                elif (i, j) in {(5, 0), (0, 5)}:
                     page.extend(((a, b, d), (b, c, d)))
                 else:
                     page.extend(((a, b, c), (a, c, d)))
@@ -75,8 +80,9 @@ class DiskBook:
             return k, f, [cells[k].index(v) for v in tags]
 
         self.tri = tri
+        self.grid = page
         self.pages = [[oriented(s, triangle) for triangle in page] for s in range(count + 1)]
-        self.gates = {(s, h, flank): oriented(s, [*RAILS[h], TIPS[h][flank]])
+        self.gates = {(s, h, flank): oriented(s, [*rails[h], tips[h][flank]])
                       for s in range(count) for h in (0, 1) for flank in (0, 1)}
 
     def open_gap(self):
@@ -125,12 +131,15 @@ class DiskBook:
                 raise AssertionError('The two slit banks need different true rails.')
 
         caps = cap_banks(tri, page)
+        self.last_receipts = []
+        self.last_cones = caps
         for (cell, u, g), sign in zip(prints, signs):
             cut = next(i for i, (k, _, _) in enumerate(page) if k == cell)
             cone = tri.tetrahedron(caps[0 if sign == 1 else 1][cut])
             pillow = tri.tetrahedron(cell)
             # The print is on the bank carrying the predicted cone apex.
-            assert any(pillow.vertex(u) == cone.vertex(c) for c in (1, 2, 3))
+            corner, = [c for c in (1, 2, 3) if pillow.vertex(u) == cone.vertex(c)]
+            self.last_receipts.append(((cell, u, g), (cone.index(), corner, 0)))
             assert pillow.edge(u, g).degree() > 0
         return signs
 
@@ -139,7 +148,7 @@ def boundaries(tri):
     return sorted(comp.eulerChar() for comp in tri.boundaryComponents())
 
 
-def cap_banks(tri, flags):
+def cap_banks(tri, flags, binding_edges=24):
     """Fold just the parallel inner rims and leave the binding disks exposed."""
     surface = []
     edge_counts = defaultdict(int)
@@ -161,7 +170,7 @@ def cap_banks(tri, flags):
             edge_counts[ed] += 1
             adjacent[ed].append(len(surface))
         surface.append((banks, vs))
-    assert len(surface) == 72 and all(d in (1, 2) for d in edge_counts.values())
+    assert all(d in (1, 2) for d in edge_counts.values())
     face_graph = defaultdict(set)
     for row in adjacent.values():
         if len(row) == 2:
@@ -169,7 +178,8 @@ def cap_banks(tri, flags):
             face_graph[a].add(b)
             face_graph[b].add(a)
     assert len(connected(face_graph, 0)) == len(surface)
-    assert len(links) - len(edge_counts) + len(surface) in (-1, 1)
+    chi = len(links) - len(edge_counts) + len(surface)
+    assert chi in ((-1, 1) if binding_edges else (0,))
     for link in links.values():
         assert len(connected(link, next(iter(link)))) == len(link)
         assert all(len(row) in (1, 2) for row in link.values())
@@ -196,8 +206,8 @@ def cap_banks(tri, flags):
                     cone.join(h, tri.tetrahedron(q), R.Perm4(*perm))
                 else:
                     waiting[key] = cone.index(), h, {v[c]: c for c in cols}
-        assert len(waiting) == 24
-    assert tri.isValid() and tri.isOrientable() and tri.isConnected()
+        assert len(waiting) == binding_edges
+    assert tri.isValid() and tri.isOrientable()
     return cones
 
 

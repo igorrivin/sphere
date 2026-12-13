@@ -55,6 +55,21 @@ class StationPacket:
         for position in positions:
             safe[sites[position]] = 8 * position, 3
         assert safe.keys() == refs.keys()
+        result = self.replace_cells(tri, cells)
+        refs.clear()
+        refs.update(safe)
+        named = {result.tetrahedron(i).vertex(j).index() for i, j in refs.values()}
+        assert len(named) == len(refs)
+        for vertex in result.vertices():
+            if vertex.index() not in named:
+                em = vertex.embedding(0)
+                refs[next(fresh)] = em.simplex().index(), em.face()
+        return result
+
+    def replace_cells(self, tri, cells):
+        """Replace indexed station cells, allowing previously distinct vertices to merge."""
+        cells = list(cells)
+        occupied = set(cells)
         result = R.Triangulation3(tri)
         banks = {}
         for i in cells:
@@ -73,14 +88,6 @@ class StationPacket:
             outside, old_glue = banks[cells[old], old_f]
             result.tetrahedron(cells[i]).join(f, result.tetrahedron(outside), old_glue * transition)
         assert result.isValid()
-        refs.clear()
-        refs.update(safe)
-        named = {result.tetrahedron(i).vertex(j).index() for i, j in refs.values()}
-        assert len(named) == len(refs)
-        for vertex in result.vertices():
-            if vertex.index() not in named:
-                em = vertex.embedding(0)
-                refs[next(fresh)] = em.simplex().index(), em.face()
         return result
 
 

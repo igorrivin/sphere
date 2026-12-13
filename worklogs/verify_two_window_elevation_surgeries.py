@@ -121,7 +121,48 @@ def check_lifts(coarse, degree):
             for k in range(degree) for q in range(g)
         ]
         check_words(reflection, g)
+        check_deferred_edges(coarse, reflection)
         yield 1
+
+
+def check_deferred_edges(coarse, reflection):
+    """Check every local choice without imposing the second singleton relation."""
+    g = len(coarse)
+    size = len(reflection)
+    shifted = [(v + g) % size for v in reflection]
+    for residues in cycles(coarse):
+        sites = {u for u in range(size) if u % g in residues}
+        first = [(u, reflection[u]) for u in sites if u < reflection[u]]
+        second = [(u, shifted[u]) for u in sites if u < shifted[u]]
+        fixed = [u for u in sites if reflection[u] == u]
+        if len(residues) == 1:
+            assert len(fixed) == 1
+            choices = [None]
+        else:
+            assert not fixed and len(second) == size // g
+            choices = second
+        for deferred in choices:
+            neighbours = {u: [] for u in sites}
+            for u, v in first + [edge for edge in second if edge != deferred]:
+                neighbours[u].append(v)
+                neighbours[v].append(u)
+            assert sum(map(len, neighbours.values())) == 2 * (len(sites) - 1)
+            start = fixed[0] if fixed else min(sites)
+            signs = {start: 0 if fixed else 1}
+            stack = [start]
+            while stack:
+                u = stack.pop()
+                for v in neighbours[u]:
+                    if v not in signs:
+                        signs[v] = -signs[u]
+                        stack.append(v)
+                    assert signs[v] == -signs[u]
+            assert signs.keys() == sites
+            if deferred:
+                u, v = deferred
+                assert signs[u] == -signs[v] != 0
+            else:
+                assert all(value == 0 for value in signs.values())
 
 
 if __name__ == "__main__":

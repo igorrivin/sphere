@@ -98,3 +98,40 @@ black root, and its rotations give one of these pairs. The depth-first
 contour is a Dyck path of length \(2H\), proving the Catalan formula. For
 positive genus the same inverse retains all rooted maps; a further
 sphere-producing operation is needed to use their larger counts for \(S_N\).
+
+## Retaining a finite marking at linear cost
+
+The same mark can be used in every tetrahedron. Suppose a triangulated
+three-sphere has \(n\) tetrahedra, each with an ordered flag and a symbol
+from an alphabet of fixed size \(a\). There is an injective construction up
+to isomorphism from these records to unmarked three-sphere triangulations
+of at most \(C_a n\) tetrahedra. A distinguished root, a coloured subcomplex,
+and finitely many orientation flags at its cells can all be included in
+such a record. For a face or an edge, record its mark in all incident
+tetrahedra using their indicated corner orders. Generalized input may first
+be converted to a derived simplicial subdivision of fixed order, recording
+the original simplex strata and flag incidences in the small chambers.
+
+Use a compatible barycentric subdivision with no degree-four vertices as
+above. Its tetrahedra inside each old tetrahedron can carry the original
+information in a fixed finite alphabet: their four vertices have known old
+face dimensions, and the chain of old faces specifies a permutation of the
+four old ordered corners. These labels reconstruct the old ordered simplices
+and their facet identifications. For each ordered small tetrahedron, encode
+its label \(j\) by making \(4+j\) successive interior stellar subdivisions
+along one nested sequence. Use the four steps above to encode its flag.
+Thereafter subdivide a child containing the newest centre at each step,
+choosing it deterministically using the flag and the preceding insertions.
+
+In each unfinished old tetrahedron only its last centre has degree four.
+All older centres had their degree raised by the next operation and lie
+strictly inside their own old tetrahedron. Original vertices retain at
+least their initial degrees at every stage. Simultaneously undo every
+current last centre, record the restored cells, and repeat while there are
+degree-four vertices. Interiors of the restored tetrahedra from distinct
+sequences are disjoint. This recovers the mesh preceding the insertions.
+The nested cells in each recovered tetrahedron give both its sequence length
+and its ordered flag. The finite labels then recover the marked input.
+This gives a multiplicative size constant depending only on the alphabet.
+The single-cap construction above uses one sequence for
+the entire triangulation and has a degree-independent additive marking cost.

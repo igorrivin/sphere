@@ -50,6 +50,18 @@ def mod_two_rank(rows):
     return len(pivots)
 
 
+def freely_trivial(word):
+    reduced = []
+    for letter in word:
+        if not letter:
+            continue
+        if reduced and reduced[-1] == -letter:
+            reduced.pop()
+        else:
+            reduced.append(letter)
+    return not reduced
+
+
 def check_words(reflection, shift):
     size = len(reflection)
     n = 15 * size
@@ -58,6 +70,13 @@ def check_words(reflection, shift):
     assert len(next(cycles([(p + 1) % size for p in permutation]))) == size
     inverse = {p: u for u, p in enumerate(permutation)}
     other = [(inverse[u] - 1) % size for u in range(size)]
+    names = [0] * size
+    for u, partner in enumerate(reflection):
+        if u < partner:
+            names[u] = u + 1
+            names[partner] = -(u + 1)
+    assert freely_trivial(names[u] for u in next(cycles(permutation)))
+    assert freely_trivial(-names[inverse[z]] for z in next(cycles(other)))
 
     # Number L_j=2j, R_j=2j+1 around the central clock disk.
     x = list(range(2*n))

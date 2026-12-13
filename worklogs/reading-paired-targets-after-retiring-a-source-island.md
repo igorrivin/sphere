@@ -65,3 +65,19 @@ The verifier selects independent walks in order of their length bound and checks
 There is a local way to create more choices for a later return without copying the whole source packet. Immediately after retirement, the middle edge \(W_iW_j\) has degree two. Both incident tetrahedra have vertices \(G,t,W_i,W_j\). Their two \(Gt\) edges are distinct. They are glued across the two faces containing \(W_iW_j\), one through \(G\) and one through \(t\). Subdivide the edge stellarly into \(p\) edges. This replaces the two tetrahedra by \(2p\), a total increase of \(2(p-1)\). The endpoints of the subdivided marked path still give the same numerical pair.
 
 For every one of its \(p+1\) vertices \(z\), the two \(Gtz\) faces on the opposite banks have the original two \(Gt\) edges and share both \(Gz\) and \(tz\). Thus in the unused passage there are \(p+1\) choices for the four triangles of \(v,t,z,t,v\). All have the same cap length. A cap centred on that passage gains an actual edge to the chosen \(z\), whose ordinal is read along the marked path from its specified endpoint. If a later operation keeps these incidences, this ordinal costs no external vertex label. This statement covers one use of a fresh set of positions. A slit through one position changes the available sectors for later uses, so counting \(p+1\) independent choices at every subsequent write requires an additional argument.
+
+## A factorial input family with neighbouring fixed targets
+
+For a permutation of \(k\) letters use \(n=12k\) numerical targets. The low members of successive pairs are \(6k-1,6k-2,\ldots,0\). Add \(6k\) to each high rank in the following list. Write the values \(6i+3\) in increasing order, then \(6i+1\) in the chosen permutation order, then \(6i+5\) in decreasing order, and finally all even values in increasing order, with \(0\le i<k\). These are exactly the \(6k\) high ranks. The pairings themselves distinguish all \(k!\) choices because every low position has a fixed predetermined rank. The neighbouring odd ranks give each variable target a nearby higher target written before it and a nearby higher target written after it.
+
+The native verifier accepts this input using \(\texttt{--guarded-order}\). Some complete repairs are as follows. The face counts are additions to the structural closure, before taking its regular neighbourhood.
+
+| Variable order | Numerical targets | Initial rank | Added triangles from rooted walks | Final rank |
+|---|---:|---:|---:|---:|
+| \(0\) | 12 | 1 | 4 | 0 |
+| \(1,0\) | 24 | 2 | 8 | 0 |
+| \(1,0,2\) | 36 | 3 | 24 | 0 |
+| \(2,0,1\) | 36 | 3 | 24 | 0 |
+| \(1,3,0,2\) | 48 | 4 | 46 | 0 |
+
+For the 48-target row the four selected walks have lengths \(1,1,4,6\); their reference faces overlap. This family would prove a superexponential lower bound if \(\exp(\Omega(k\log k))\) of its choices admit successful histories and repairs of \(o(k\log k)\) triangles. The fixed neighbours alone do not prove this cost bound.

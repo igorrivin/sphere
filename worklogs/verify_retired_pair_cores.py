@@ -247,14 +247,27 @@ def core_test(tri, table, tails, n):
             (len(crosscuts), after_cuts), (len(pooled), pooled_rank))
 
 
+def guarded_target_order(perm):
+    """Assign successive low targets to openings, payloads, closings and even guards."""
+    k = len(perm)
+    assert k and sorted(perm) == list(range(k))
+    half = 6*k
+    high = ([6*i+3 for i in range(k)] + [6*i+1 for i in perm] +
+            [6*i+5 for i in reversed(range(k))] + list(range(0, half, 2)))
+    return [value for j, x in enumerate(high) for value in (half-1-j, half+x)]
+
+
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('order', type=int, nargs='+', help='consecutive entries are one paired group')
+    parser.add_argument('--guarded-order', action='store_true',
+                        help='interpret the arguments as the order of the variable high targets')
     parser.add_argument('--recognise', action='store_true')
     args = parser.parse_args()
-    tri, table, tails, visits = build(args.order)
+    order = guarded_target_order(args.order) if args.guarded_order else args.order
+    tri, table, tails, visits = build(order)
     print('Chronological size, visits and long centres:', tri.size(), visits, len(tails))
-    disks, cuts, pooled = core_test(tri, table, tails, len(args.order))
+    disks, cuts, pooled = core_test(tri, table, tails, len(order))
     print('Core size, initial rank, repair triangles, final rank:', *disks)
     print('Crosscut triangles, final rank:', *cuts)
     print('Crosscut triangles using shared missing spokes, final rank:', *pooled)

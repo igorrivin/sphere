@@ -1,0 +1,25 @@
+# Renewing degree-four writing stocks inside a cut and reading a pair
+
+A strip that crosses a writable edge can leave **two** writable edge stars, one on each bank. The new stars also provide a way to make a target choice from a fixed, already numbered source. The constructions below use generalized triangulations and count actual edge germs at repeated material vertices.
+
+## The local edge calculation
+
+Let an interior edge $ab$ have four distinct incident tetrahedra with angular link $P,U,Q,G$ in this order. A two-sided embedded annulus passes through $ab$ along precisely the two triangles $Uab$ and $Gab$. Suppose $a,b$ are interior to the annulus and the bank construction cones these triangles from private vertices $C_+$ and $C_-$. The old link circle is cut at its $U$ and $G$ vertices. The $P$-shore retains the two old tetrahedra at $P$ and acquires $C_+Uab$ and $C_+Gab$. The other shore has the corresponding cells with $Q,C_-$. Their two distinct copies of $ab$ have angular links
+
+$$U,P,G,C_+ \qquad\text{and}\qquad U,Q,G,C_-.$$
+
+If the six local material vertices on a shore are distinct, exchanging the diagonal of this four-tetrahedron octahedron is a permissible relative-ball move. No additional tetrahedron is needed to obtain the two stars beyond those already used in the bank correction. Subdivision of either recovered edge costs four tetrahedra. Its two daughter edges retain the same angular link, so eight tetrahedra insert two new stations in a single recovered edge. The two new bank tetrahedra also give compatible true $U$- and $G$-cones over the edges from $C_\pm$ to the two endpoint copies on its bank.
+
+## A fixed correction with an arbitrarily long numerical target path
+
+Start with $C_4*C_n$ with cyclic stations $0,\ldots,n-1$. Back up the gap $3$ and print to $n-6$ with local pivot $5$. Write $s,t$ for the gap ends, $V$ for the midpoint of the remaining backup and $L,M$ for the two new printing midpoints. With active pole $P$, take the four outside faces $PUs,PVs,PVt,PUt$. From $s$ follow the nine backwards polygon steps to $n-6$, followed by $M,L$. For each step $ab$ put in both $Uab$ and $Gab$. Close at $t$ with $ULt,L5t,GL5,G5t$. The 30-face annulus uses the designated true outer and inner rims, distinct even when their endpoint pairs agree. Its bank correction adds 80 tetrahedra. The full triangulation has $4n+128$ tetrahedra.
+
+In the width-24 instance the seven internal polygon gaps have fourteen distinct post-correction roots. All fourteen reach every target $6,\ldots,17$ on the incoming true $P U$ and $P G$ directions of that root. The complementary target path can be lengthened without changing the correction. In its interior the four untouched cells at a gap still run in order $PUab,UQab,QGab,GPab$. Subdividing $ab$ reproduces that sector order at its daughter gaps and supplies the new station with a true $P$-meridian between exactly the same $PU,PG$ rays. In the width-24 instance it is the same true pair at all fourteen roots. Repeating gives arbitrarily long numerical target paths and keeps the entire construction in $S^3$ by edge subdivision. The [stock verifier](verify_slit_gap_stocks.py) constructs the corrections, tests the true edge identities and recognizes the sphere with `--recognise`.
+
+## The two endpoints of an assignment remain readable
+
+Use the recovered edge at old slot $0$, subdivide twice and make a backed print to numerical target $12$. A further 26-face correction stays outside the interior of the numerical target path. Both cones run along the same chain from one new station via the old $0,23,22,21,20,19,18$ flank, through an old bank, past $5$, and then to the other new station. The [pair verifier](verify_readable_pair_on_slit_stock.py) gives the remaining facet flags and verifies the annular gluings. This triangulation has 352 tetrahedra.
+
+Now use the **same physical four-cell star** between $11$ and $12$ for every second choice. Subdivide it twice to create $s',t'$, back up the new gap and perform a two-pole print with local meridian through $t',12$. The other meridian goes through any chosen $j\in\{6,\ldots,17\}\setminus\{12\}$. The size increase is $8+6+40=54$. In each resulting 406-tetrahedron sphere the old $11,12$ clock step has become $11,s',t',12$. The numerical clock through all twelve targets is a simple path. The assignment is a three-edge path $12,L',M',j$ whose interior misses that clock. Coloring the two paths, the two inserted stations, and the starting end suffices to read the pair after forgetting the construction flags. Regina independently recognizes all eleven outputs as $S^3$.
+
+A repeated matching construction needs many *different* source–partner pairs after each write, with earlier pairs still attached to a common numerical clock. Moving the source independently to a gap next to the requested partner can make a short second correction while recording only a neighboring pair. The fixed-source test above avoids that ambiguity. It supplies one freely selectable partner and localized stock renewal. It gives no iterated matching count by itself.

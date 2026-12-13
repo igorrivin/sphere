@@ -7,6 +7,7 @@ from verify_interleaved_comparisons_with_boundary_collapses import (
     boundary_bridge, current_cells, restore_edges, restore_slots, save_edge, save_slots,
     vertex, vertices,
 )
+import two_pool_even_register
 from verify_relative_two_site_prisms import attach_comparison, reduced_chain
 from verify_two_pool_coned_cut_handlebody import R, build
 
@@ -17,7 +18,7 @@ def name_new_cells(t, prefix):
             cell.setDescription(f"{prefix}:{cell.index()}")
 
 
-def truncate_vertex(t, bad, stage):
+def truncate_vertex(t, bad, stage, traced_faces=None):
     """Truncate only this vertex, retaining uncut chambers and their old edge records."""
     out = R.Triangulation3()
     outer = {}
@@ -95,6 +96,8 @@ def truncate_vertex(t, bad, stage):
         other = neighbour.index(), perm[f], frozenset(map(transport, face))
         join(record, outer[other], transport)
         paired.update((key, other))
+    if traced_faces is not None:
+        traced_faces.update(outer)
     return out, edge_records, annulus
 
 
@@ -155,6 +158,7 @@ def check(order, drilled):
     original_genus = len(order)
     t, _, records = build(order, compression_data=True)
     name_new_cells(t, "old")
+    even_register = two_pool_even_register.capture(t, records)
     slots = {i: save_slots(t, record) for i, record in records.items()}
     spot_edges = {}
     y_faces = {}
@@ -243,6 +247,7 @@ def check(order, drilled):
         pivots[remainder.bit_length() - 1] = remainder
     visible = sorted(i for i, refs in y_faces.items()
                      if any(name in cells for name, _ in refs))
+    two_pool_even_register.check(t, even_register, order)
     return t.size(), t.homology().rank(), costs, visible
 
 

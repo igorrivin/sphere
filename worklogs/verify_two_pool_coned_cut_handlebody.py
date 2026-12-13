@@ -19,19 +19,30 @@ def join2(surface, left, right, names):
     surface.triangle(i).join(f, surface.triangle(j), R.Perm3(*perm))
 
 
-def build(order, *, compression_data=False, material_roles=False, colours=None):
+def build(order, *, compression_data=False, material_roles=False, colours=None,
+          guards_after=()):
     g = len(order)
     if colours is None:
         colours = (0,) * g
     colour_count = len(set(colours))
     assert len(colours) == g and set(colours) == set(range(colour_count))
     roots = [-c for c in range(colour_count)]
-    sites = list(range(2*g+1)) + roots[1:]
+    guarded = tuple(guards_after)
+    if len(set(guarded)) != len(guarded) or not set(guarded) <= set(order):
+        raise ValueError("each guarded Y site must occur exactly once in guards_after")
+    guards = {j: -colour_count-index for index, j in enumerate(guarded)}
+    guard_darts = set(guards.values())
+    sites = list(range(2*g+1)) + roots[1:] + list(guards.values())
     u = {z: z for z in sites}
     for c in range(colour_count):
         members = [-c] + [i for i, col in enumerate(colours, 1) if col == c]
         u.update(zip(members, members[1:] + members[:1]))
-    a = cycle(sites, roots + [g + j for j in order])
+    y_packet = []
+    for j in order:
+        y_packet.append(g + j)
+        if j in guards:
+            y_packet.append(guards[j])
+    a = cycle(sites, roots + y_packet)
     r = matching(sites, [(j, g + j) for j in range(1, g + 1)])
     t = compose(inverse(u), a)
     p = compose(inverse(a), r)
@@ -155,9 +166,9 @@ def build(order, *, compression_data=False, material_roles=False, colours=None):
         if label in signatures:
             assert signatures[label] == record
         signatures[label] = record
-    assert len(pf) == 1 and len(pw) == colour_count
-    assert set(signatures) == set(roots) | set(range(1, g+1))
-    assert len(set(signatures.values())) == g+colour_count
+    assert len(pf) == 1 and len(pw) == colour_count + len(guards)
+    assert set(signatures) == set(roots) | set(range(1, g+1)) | guard_darts
+    assert len(set(signatures.values())) == g + colour_count + len(guards)
     if not compression_data:
         return ball, signatures
     # Each entry is an old tetrahedron occurrence. Native edits can
@@ -193,6 +204,8 @@ def build(order, *, compression_data=False, material_roles=False, colours=None):
         witnesses = {
             "Y": cone_face(g + leaf, "F", f"WF{g + leaf}"),
         }
+        if leaf in guards:
+            witnesses["guard"] = cone_face(guards[leaf], "W", "F")
         data[leaf] = (faces, representatives, witnesses)
     if not material_roles:
         return ball, signatures, data
@@ -208,7 +221,10 @@ def build(order, *, compression_data=False, material_roles=False, colours=None):
         else:
             (sign, label), shore = cap_context[tet_id]
             kind = f"cap{shore}"
-        site_type = "root" if label <= 0 else "x" if label <= g else "y"
+        if label in guard_darts:
+            site_type = "guard"
+        else:
+            site_type = "root" if label <= 0 else "x" if label <= g else "y"
         corner_types = tuple(vertex.rstrip("0123456789") for vertex in labels) + ("P",)
         roles.append((kind, sign, site_type, corner_types))
     return ball, signatures, data, roles

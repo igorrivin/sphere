@@ -122,7 +122,8 @@ def archive(tri, axis, opposite, hub, arms, branches, double_cone):
     return added, arms, branches
 
 
-def check_next_writes(tri, count, arms, branches):
+def check_next_writes(tri, count, arms, branches, signatures=False):
+    types = set()
     width, gap = 6 * count + 9, 3 * count
     targets = [3 * i + 2 for i in range(count)]
     pivot = gap + 2
@@ -147,17 +148,22 @@ def check_next_writes(tri, count, arms, branches):
         assert set(receipt[:-1]).isdisjoint(v for path in inventory for v in path)
         for path in [track, receipt, *inventory]:
             assert all(frozenset((a, b)) in graph for a, b in zip(path, path[1:]))
+        if signatures:
+            types.add(out.isoSig_EdgeDegrees())
+    return len(types)
 
 
-def verify(count, recognise, double_cone, test_write):
+def verify(count, recognise, double_cone, test_write, signatures):
     tri, axis, opposite, hub, arms, branches = prime(count)
     before = tri.size()
     edges, arms, branches = archive(tri, axis, opposite, hub, arms, branches, double_cone)
     cost = tri.size() - before
     assert edges == count - 1 and cost == (0 if double_cone else edges)
     size = tri.size()
-    if test_write:
-        check_next_writes(tri, count, arms, branches)
+    if test_write or signatures:
+        distinct = check_next_writes(tri, count, arms, branches, signatures)
+        if signatures:
+            print(f'{distinct} distinct unmarked isomorphism signatures among {count} outputs.')
         print(f'All {count} choices retained their assignment on the full ordered inventory.')
     if recognise:
         tri.simplify()
@@ -171,6 +177,7 @@ if __name__ == '__main__':
     parser.add_argument('--recognise', action='store_true')
     parser.add_argument('--double-cone', action='store_true')
     parser.add_argument('--test-write', action='store_true')
+    parser.add_argument('--signatures', action='store_true')
     args = parser.parse_args()
     assert args.arms >= 2
-    verify(args.arms, args.recognise, args.double_cone, args.test_write)
+    verify(args.arms, args.recognise, args.double_cone, args.test_write, args.signatures)

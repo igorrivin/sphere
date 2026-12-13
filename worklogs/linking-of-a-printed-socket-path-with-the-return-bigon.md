@@ -96,3 +96,22 @@ For example the native width-six check with targets $0,2,4,6,8,10$ and
 writes $(7,2),(3,6),(9,0)$ gives three unit diagonal intersections and
 zero off diagonal. The tree has four vertices and contains all three
 populated rails. [Verifier](verify_transverse_receipt_linking.py)
+
+## What changes if the numerical registers are separate
+
+There is an exact algebraic distinction between one shared register and several separate ones. Suppose a modified construction has disjoint connected register graphs $B_v$, each disjoint from all the oriented spanning disks $D_i$. Its $i$th recorded path $P_i$ joins two registers, possibly the same one. The interior of each path is disjoint from the registers and the other paths. Assume the algebraic intersection of $P_i$ with $D_j$ is $\delta_{ij}$ after orientation choices. The entire protected graph avoids every rim. These are hypotheses on an alternative geometric readout. The one-register calculation above is its single-vertex case, using the union of the numerical $xK_i,xG_i$ sides as the register and $K_iU_iG_i$ as the paths.
+
+Contract each register to a vertex. Write $\Gamma$ for the resulting directed multigraph on the registers and $B$ for its integer vertex–edge incidence matrix (head minus tail). For an integer combination of rims $R=\sum_i t_i\partial D_i$, the following are equivalent:
+
+1. $R$ has zero linking with **every** closed one-cycle of the protected register-and-path graph.
+2. There are integers $h_v$ at the registers such that $t_i=h_{\mathrm{head}(i)}-h_{\mathrm{tail}(i)}$ for every recorded path.
+
+Indeed a one-cycle traverses the recorded paths with a vector $z\in\ker B$. Conversely every integral circulation lifts to such a one-cycle because each register is connected. Chains internal to the registers have zero intersection with the disks. The linking number is therefore $\sum_i t_i z_i$. To prove the integral converse without a divisibility assumption, set $h=0$ at one root of each component and integrate $t$ along a spanning forest. For a nonforest edge the fundamental cycle now tests exactly the discrepancy between its prescribed value and the potential difference. Loops are included. Thus the independent linking tests number $|E|-|V|+c(\Gamma)$. Vanishing of these tests is a necessary condition for a disjoint geometric return.
+
+For example, with two disconnected registers and every path oriented from the first to the second, the protected cycles detect differences $t_i-t_j$. Passing all elementary returns with the same signed coefficient escapes these linking tests. On one common register even a single nonzero coefficient is detected. This distinguishes a batch worth testing from a change of routing order on the original sphere.
+
+The entropy of the extra graph edges can already have the required size. Take a star with a rooted cyclic order of $m$ leaves at its centre. Keeping that order, join $2j$ distinct leaves in arbitrary pairs. Deleting the extra edges restores the ordered star; the original edges can be marked with one colour. There are
+\[
+                  \binom{m}{2j}(2j-1)!! = \frac{m!}{(m-2j)!\,2^j j!}
+\]
+different rooted records and exactly $j$ independent graph cycles. For $j=\lfloor m\log^*m/\log m\rfloor$ their logarithmic count is $(1+o(1))m\log^*m$, by taking logarithms of the displayed formula. The potential test above says which proposed returns these $j$ cycles obstruct. Obtaining such a stock as simultaneous sphere readouts at linear cost, with separate registers satisfying the stated geometric incidence, remains the construction problem. Naming a fresh abstract register for each endpoint of the existing one-register chart does not change its physical linking.

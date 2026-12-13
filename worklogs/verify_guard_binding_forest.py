@@ -35,17 +35,21 @@ def attach(tri, local_disks):
     require(tri.isValid() and tri.isClosed() and tri.isConnected() and tri.isOrientable(), 'Socket gluing')
 
 
-def make_star(m):
+def make_star(m, target_slots=None):
+    if target_slots is None:
+        target_slots = list(range(m))
+    require(len(target_slots) == m and len(set(target_slots)) == m
+            and all(0 <= slot < 2*m for slot in target_slots), 'Distinct target slots')
     core, _, core_ears, _, rail = sheet(1, 2*m)
     sat, banks, local, cuts, _ = sheet(1, 2)
     tri = R.Triangulation3(core)
     core_cells = set(range(core.size()))
     guard = core_ears[1]
     data, resets, binding = [], [], {}
-    for i in range(m):
+    for i, target in enumerate(target_slots):
         off = tri.size()
         tri.insertTriangulation(sat)
-        c = guard[i][0]
+        c = guard[target][0]
         slot = (c, 1, (0, 2, 3))
         j, (o, x, w, z) = banks[0]
         ear = tuple(off+k for k in local[0][0])

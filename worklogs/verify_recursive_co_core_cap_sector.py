@@ -28,6 +28,15 @@ def check(parents):
         if gap:
             even.append(("even", "a", gap))
     word = odd + even
+    ordinals = {s[1:]: i for i, s in enumerate(odd, 1)}
+    permutation = [ordinals[s[1:]] for s in even]
+    admissible = {k for k in range(2*g)
+                  if set(permutation[:k]) == set(range(1, k+1))}
+    assert admissible == ({0, 2*g-1} if parents[-1] == 0 else {0})
+    if 0 < parents[-1] < g-1 and parents.count(0) > 1:
+        inverse = [permutation.index(i)+1 for i in range(1, 2*g+1)]
+        other_starts = (inverse[0], 2*g+1-permutation[-1], 2*g+1-inverse[-1])
+        assert permutation[0] == 2*g-1 and 2*g-1 not in other_starts
     mate = {s: ("even" if s[0] == "odd" else "odd", *s[1:]) for s in word}
     # The graph rotation and pairing have one face, whose dart order is word.
     rotation = {s: mate[word[i-1]] for i, s in enumerate(word)}

@@ -7,7 +7,7 @@ from verify_four_cone_data_free_archive import free_fan
 from verify_material_chord_reset import cycle_join, named_edges, v_link_table
 
 
-def reactivate(t, u, selected):
+def reactivate(t, u, selected, fan_tip=None):
     """selected is an embedded disk of actual U-link triangles (old tets).
 
     Open only its perimeter U-faces.  The old selected tetrahedra become
@@ -49,13 +49,17 @@ def reactivate(t, u, selected):
             break
     p = len(ordered)
     assert p == len(boundary) == len(by_vertex) and p >= 3
+    fan_root = 0
+    if fan_tip is not None:
+        tip = point(t, *fan_tip)
+        fan_root, = [q for q, (i, _, _, a, *_) in enumerate(ordered) if point(t, i, a) == tip]
     for i, f, *_ in ordered:
         t.tetrahedron(i).unjoin(f)
     z = next(iter(corners.items()))
     i, f, c, a, b, outside, perm = ordered[0]
     u = outside, perm[c]
     assert point(t, *u) != point(t, *z)
-    faces, cells = free_fan(p), {}
+    faces, cells = free_fan(p, fan_root), {}
     for side in (0, 1):
         for j in range(len(faces)):
             cells[side, j] = t.size()

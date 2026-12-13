@@ -153,7 +153,7 @@ def read_matching(tri, refs, matching, deposited):
     assert all(word.count(z) == 2 for z in selected)
 
 
-def registered_sphere(matching, write_order, recognise=True):
+def build_registered_sphere(matching, write_order, recognise=True):
     n = len(matching)
     assert sorted(matching) == sorted(write_order) == list(range(n))
     tri, refs, sites = two_direction_book(3 * n)
@@ -193,6 +193,11 @@ def registered_sphere(matching, write_order, recognise=True):
             assert tri.isSphere()
         lengths.append(len(tips))
     assert tri.size() == 92 * n + 2 * sum(lengths)
+    return tri, refs, sites, deposited, lengths
+
+
+def registered_sphere(matching, write_order, recognise=True):
+    tri, _, _, _, lengths = build_registered_sphere(matching, write_order, recognise)
     return tri, lengths
 
 

@@ -2,6 +2,7 @@
 
 from collections import defaultdict
 
+from cap_region_chords import region_cost
 from verify_connector_support_homology import chain_data, triangle_data
 from verify_pairing_loops_on_the_gu_rim import registered_sphere
 
@@ -26,8 +27,10 @@ class Components:
         return True
 
 
-def check(matching):
-    tri, lengths = registered_sphere(matching, range(len(matching)))
+def check(matching, order=None):
+    if order is None:
+        order = tuple(range(len(matching)))
+    tri, lengths = registered_sphere(matching, order)
     offset = 24 * len(matching)
     structural = set(range(offset))
     caps = {}
@@ -80,6 +83,8 @@ def check(matching):
     equators = {tri.tetrahedron(t).triangle(0).index() for t, i in caps.items() if i in feedback}
     assert len(equators) == sum(lengths[i] for i in feedback)
     assert chain_data(tri, faces | equators, edges, boundaries)[-1] == support.count - 1
+    assert region_cost(matching, order) == (tuple(lengths), adjacent.count, graph.count,
+                                             len(equators))
     return support.count, adjacent.count, graph.count, rank, len(equators)
 
 
@@ -87,3 +92,4 @@ if __name__ == '__main__':
     for matching in ((1, 3, 0, 2), (0, 3, 1, 4, 2)):
         print(f'{matching}: components of the support, regions, components of the region graph, '
               f'initial rank, repair triangles = {check(matching)}', flush=True)
+    print('Non-chronological source order:', check((1, 2, 0), (2, 0, 1)), flush=True)

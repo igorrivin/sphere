@@ -1720,7 +1720,8 @@ def verify_surviving_candidates_m6():
     check(total_perms == 5040, "Expected 7! = 5040 permutations")
     for v in range(n):
         kv = len(outgoing[v])
-        dv = kv + 1
+        # The high row may have incidences outside this component.
+        dv = max(3, kv + 1)
         check(
             cand_counts[v] * kv * (kv + 1) * (kv + 2) == total_perms,
             f"Candidate probability mismatch at k_v={kv}",

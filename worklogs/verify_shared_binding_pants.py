@@ -14,11 +14,13 @@ TIPS = (((3, 3), (2, 1)), ((2, 3), (3, 5)))
 
 
 class DiskBook:
-    def __init__(self, count, second_gap=None, crossbars=False):
+    def __init__(self, count, second_gap=None, crossbars=False, central_patch=None):
         # The last page supplies a gap in both rectangles and the initial open ball.
         self.count = count
         rails = (((2, 2), (3, 2)), ((3, 3), (2, 3))) if crossbars else RAILS
         tips = (((2, 1), (2.5, 2.5)), ((3, 4), (2.5, 2.5))) if crossbars else TIPS
+        if central_patch is not None:
+            rails, tips, patch_faces = central_patch
         second_gap = count if second_gap is None else second_gap
 
         def name(sheet, point):
@@ -33,7 +35,9 @@ class DiskBook:
             for j in range(6):
                 a, b = (i, j), (i + 1, j)
                 c, d = (i + 1, j + 1), (i, j + 1)
-                if crossbars and (i, j) == (2, 2):
+                if central_patch is not None and (i, j) == (2, 2):
+                    page.extend(patch_faces)
+                elif crossbars and (i, j) == (2, 2):
                     centre = (2.5, 2.5)
                     page.extend(((a, b, centre), (b, c, centre), (c, d, centre), (d, a, centre)))
                 elif (i, j) in {(5, 0), (0, 5)}:

@@ -30,6 +30,6 @@ Consequently, if $P_n$ permutations in this family pass the rotation test, then 
 $$
              \sum_{N\le bn} S_N \ \ge\ P_n/d^n .
 $$
-A bound $\log P_n=\Omega(n\log^* n)$ would give the proposed margin along a subsequence by pigeonholing over $N$. All $n!$ inputs pass the fundamental-group test. The required lower estimate for the proportion admitting compatible rotations has yet to be proved.
+A bound $\log P_n=\Omega(n\log^* n)$ would give the proposed margin along a subsequence by pigeonholing over $N$. All $n!$ inputs pass the fundamental-group test. For the thin disk and individual head triangles defined here the exact value is $P_n=1$ for every $n$. The contact order at the two shared edges $qu,qv$ forces reversal, which has a native embedding. The same counting inequality applies to a modified family once its simple connectivity, marking and size have been established. [All-size classification](reversal-is-the-only-planar-three-edge-head-register.md)
 
 The [native generator](verify_three_edge_permutation_register.py) checks the face incidences, the marked order and the mod-two boundary rank. It exports the triangle boundaries with explicit physical edge numbers and orientation signs so that simultaneous rotations can be tested independently.

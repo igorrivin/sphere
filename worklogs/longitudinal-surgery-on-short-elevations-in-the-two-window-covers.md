@@ -8,6 +8,8 @@ In a second construction \(H=dg\), with \(d,g\) odd. Two surgery families leave 
 \]
 In both statements omit the selective Hopf gate of the original clock. The branch graph with its junction on the axis is the source of the initial closed manifold. Surgery on a selected sublink need not descend to a surgery on its target.
 
+A separate construction places the two curve systems on opposite sides of the same surface. Its fundamental group computation gives the precise manifold \(\#^{(g-1)/2}(S^1\times S^2)\) for the iterated-log count. [Heegaard filling and free group calculation](#two-handlebodies-give-one-homeomorphism-type-at-the-smaller-rank)
+
 ## The fixed knot and the original chart
 
 Use \(n=15H\) and the [two-window axis filling](two-window-matchings-with-spherical-axis-links.md), with \(P,TP\) full cycles on \(\mathbb Z/H\), \(T(u)=u+1\). The matching on \(L_{15u+i}\) in lanes \(i=0,1,2\) maps to \(R_{15P(u)+i+1}\); the other window uses \(Q=T^{-1}P^{-1}\). Use the full reference reflection \(A(L_j)=R_{-j}\) and its partner \(AC\), where \(C(L_j)=R_j\), \(C(R_j)=L_{j+1}\). Their product is \(C\). Their central page cover is one disk: the two alternating reflection matchings form a path, with \(2n-1\) edges on \(2n\) central sheets. Including the calibrating leaves keeps the baseline page a disk. These colours and the fixed clock turn, without the selective gate, satisfy the same seam and axis conditions as the bare two-window source.

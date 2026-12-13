@@ -1,5 +1,5 @@
 """Cut the six station ports, then test literal face-table invariance under odd permutations."""
-from collections import Counter
+from collections import Counter, defaultdict
 from itertools import permutations
 
 from verify_two_pool_coned_cut_handlebody import R, build
@@ -43,14 +43,16 @@ def site_coordinates(order):
     return tri, keys
 
 
-def extract(folded):
-    """Use the four-site fixture immediately after its first local pole fold."""
+def cut_interfaces(folded):
+    """Restrict to the two sites while keeping the six original interface maps."""
     source, keys = site_coordinates(FIXTURE_ORDER)
     outside = {i for i, key in keys.items() if key[0] not in (1, 2)}
     kept = [cell for cell in folded.tetrahedra() if not cell.description().isdigit()
             or int(cell.description()) not in outside]
     patch = R.Triangulation3()
     local = {cell.index(): patch.newTetrahedron() for cell in kept}
+    for cell in kept:
+        local[cell.index()].setDescription(cell.description())
     ports = {}
     for cell in kept:
         i = cell.index()
@@ -71,7 +73,14 @@ def extract(folded):
             change = perm.inverse() * old_outside.adjacentGluing(h).inverse()
             assert change[facet] == j
             ports[keys[old.index()], facet] = (local[i].index(), change)
-    assert len(ports) == 6 and patch.size() == 356 and patch.isValid()
+    assert len(ports) == 6 and patch.isValid()
+    return patch, ports, local
+
+
+def extract(folded):
+    """Use the four-site fixture immediately after its first local pole fold."""
+    patch, ports, _ = cut_interfaces(folded)
+    assert patch.size() == 356
     assert patch.countComponents() == 2
     counts = {}
     for (slot, _), (k, _) in ports.items():
@@ -81,6 +90,61 @@ def extract(folded):
     assert sorted(counts[307]) == [(1, -1, "Y"), (1, 1, "Y")]
     assert sorted(b.eulerChar() for b in patch.boundaryComponents()) == [0, 2]
     return patch, ports
+
+
+def check_boundary_partition(before, data, disk):
+    from verify_interleaved_comparisons_with_boundary_collapses import restore_edges, current_cells
+    from verify_comparison_drill_with_an_ordered_y_port import read_face
+
+    patch, ports, local = cut_interfaces(before)
+    assert patch.size() == 344 and patch.isConnected() and patch.isOrientable()
+    assert patch.countBoundaryComponents() == 1 and patch.boundaryComponent(0).eulerChar() == 0
+    assert patch.homology().rank() == 1 and patch.homology().countInvariantFactors() == 0
+    rim = set()
+    for saved in data["pb"]:
+        i, = restore_edges(saved, current_cells(before))
+        em = next(e for e in before.edge(i).embeddings() if e.simplex().index() in local)
+        edge = local[em.simplex().index()].edge(em.face())
+        assert edge.isBoundary()
+        rim.add(edge.index())
+    endpoints = [{patch.edge(e).vertex(j).index() for j in (0, 1)} for e in rim]
+    assert len(endpoints) == 2 and len(endpoints[0]) == 2 and endpoints[0] == endpoints[1]
+    contact_edges, contact_vertices = set(), set()
+    for saved in disk:
+        em = next(e for e in read_face(before, saved).embeddings() if e.simplex().index() in local)
+        f = local[em.simplex().index()].triangle(em.face())
+        contact_edges.update(f.edge(j).index() for j in range(3) if f.edge(j).isBoundary())
+        contact_vertices.update(f.vertex(j).index() for j in range(3) if f.vertex(j).isBoundary())
+    assert contact_edges == rim and contact_vertices == endpoints[0]
+
+    around = defaultdict(set)
+    faces = {f.index() for f in patch.triangles() if f.isBoundary()}
+    for i in faces:
+        for j in range(3):
+            edge = patch.triangle(i).edge(j).index()
+            if edge not in rim:
+                around[edge].add(i)
+    neighbours = defaultdict(set)
+    for row in around.values():
+        for i in row:
+            neighbours[i].update(row)
+    regions = []
+    while faces:
+        queue = [faces.pop()]
+        region = set(queue)
+        while queue:
+            here = queue.pop()
+            new = neighbours[here] & faces
+            queue.extend(new)
+            region.update(new)
+            faces.difference_update(new)
+        regions.append(region)
+    regions.sort(key=len)
+    assert [len(region) for region in regions] == [24, 50]
+    for (key, facet), (index, change) in ports.items():
+        face = patch.tetrahedron(index).triangle(change[facet]).index()
+        side = 1 if key[0] == 1 and key[2] == "Y" else 0
+        assert face in regions[side]
 
 
 def face_table(order, patch, ports):
@@ -132,5 +196,5 @@ def verify(folded):
 if __name__ == "__main__":
     from verify_local_y_finger_and_bigon import folded_fixture
 
-    folded, _ = folded_fixture()
+    folded, _ = folded_fixture(before_fold=check_boundary_partition)
     verify(folded)

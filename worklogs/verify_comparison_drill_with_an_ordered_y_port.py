@@ -75,12 +75,14 @@ def restore_black(t, pole_edge, spots, i):
     assert len(unified[0]) == 1 and unified[0] == unified[1]
 
 
-def plug_port(t, cap, pole, slots, spots, pole_edge, gallery):
+def plug_port(t, cap, pole, slots, spots, pole_edge, gallery, *, stage=None, shore="-"):
+    donor = 1 if stage is None else stage
+    suffix = "" if stage is None else str(stage)
     ends = {}
     for (_, sign), (i, _, labels) in cap.items():
         for (role, _), k in labels.items():
             ends[role, sign] = t.tetrahedron(i).vertex(k).index()
-    new = [tet for tet in t.tetrahedra() if tet.description().startswith("star:")]
+    new = [tet for tet in t.tetrahedra() if tet.description().startswith(f"star{suffix}:")]
     q, = set.intersection(*(vertices(tet, 4) for tet in new)) - {pole}
     front = {ends["F", sign] for sign in ("+", "-")}
     marker, = [face for face in t.triangles()
@@ -96,7 +98,7 @@ def plug_port(t, cap, pole, slots, spots, pole_edge, gallery):
         v, = {cells[n].vertex(j).index() for n, j in saved if n in cells}
         return v
 
-    tip_records = [vertex_records(v) for v in (ends["I", "-"], q, pole, f)]
+    tip_records = [vertex_records(v) for v in (ends["I", shore], q, pole, f)]
     marker = save_face(marker)
     for j, (name, opposite) in enumerate(gallery):
         cell = current_cells(t)[str(name)]
@@ -104,18 +106,18 @@ def plug_port(t, cap, pole, slots, spots, pole_edge, gallery):
         tips = {em.simplex().vertex(em.face()).index() for em in face.embeddings()}
         assert from_records(tip_records[0]) in tips
         assert t.pachner(face)
-        name_new_cells(t, f"gallery{j}")
+        name_new_cells(t, f"gallery{j}" if stage is None else f"gallery{stage}_{j}")
         cells = current_cells(t)
         spots = {i: [save_edge(t.edge(next(iter(restore_edges(e, cells))))) for e in pair]
                  for i, pair in spots.items()}
         marker = save_face(read_face(t, marker))
-        for i in range(3, len(spots) + 1):
+        for i in range(donor + 2, len(spots) + 1):
             slots[i] = save_slots(t, restore_slots(t, slots[i]))
 
     start, q, _, _ = (from_records(v) for v in tip_records)
     edge, = [e for e in t.edges() if not e.isBoundary() and vertices(e, 2) == {start, q}]
     t.pinchEdge(edge)
-    name_new_cells(t, "pinch")
+    name_new_cells(t, f"pinch{suffix}")
     bad, = [v for v in t.vertices() if not v.isValid()]
     link = bad.buildLink()
     assert link.isOrientable() and link.eulerChar() == 0 and link.countBoundaryComponents() == 2
@@ -125,7 +127,7 @@ def plug_port(t, cap, pole, slots, spots, pole_edge, gallery):
     local = {cell.vertex(k).index(): k for k in range(4) if k != face}
     pp, ff, qq = local[from_records(tip_records[2])], local[from_records(tip_records[3])], local[bad.index()]
     outer = {}
-    t, translation, annulus = truncate_vertex(t, bad.index(), 1, outer)
+    t, translation, annulus = truncate_vertex(t, bad.index(), donor, outer)
 
     def translate(saved):
         return [e for name, a, b in saved for e in translation[name, min(a, b), max(a, b)]]

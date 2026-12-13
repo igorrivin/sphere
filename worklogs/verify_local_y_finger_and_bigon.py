@@ -135,7 +135,7 @@ def drill_local_gallery(t, slots, spots, even, even_y, original_y):
                "annulus": annulus, "ports": port_marks, "even": even, "even_y": even_y}
 
 
-def folded_fixture():
+def folded_fixture(*, before_fold=None):
     t, _, records = build(ORDER, compression_data=True)
     for cell in t.tetrahedra():
         cell.setDescription(str(cell.index()))
@@ -181,6 +181,8 @@ def folded_fixture():
     faces = [read_face(t, r) for r in disk]
     assert not any(f.edge(j).isBoundary() for f in faces for j in range(3))
     assert {v.index() for f in faces for j in range(3) if (v := f.vertex(j)).isBoundary()} == {b}
+    if before_fold is not None:
+        before_fold(t, data, disk)
     fold_bigon(t, [r[0] for r in disk], p, b)
     assert len({edge_index(t, r) for r in data["pb"]}) == 1
     return t, data

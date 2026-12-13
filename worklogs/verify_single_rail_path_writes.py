@@ -129,8 +129,7 @@ def fold_wings(tri, flags):
     assert tri.isValid() and tri.isClosed()
 
 
-def write(tri, src, dst):
-    start = tri.size()
+def pillow_wings(tri, src, dst):
     tc, td = tri.tetrahedron(src), tri.tetrahedron(dst)
     assert tc.edge(0, 2) == td.edge(0, 2)
     old_vertices = [tc.vertex(j).index() for j in (0, 2, 3)] + [td.vertex(3).index()]
@@ -144,13 +143,40 @@ def write(tri, src, dst):
         rims.append(tet.edge(w, o).index())
         wings.append((k, [o, u, w, g]))
     assert len(set(rims)) == 2
+    return wings
+
+
+def split_pillow_tip(tri, wings, hub, start, end, avoid, closing, via=None):
+    """Local indices here refer to columns O,U,W,G in each ordered wing."""
+    first, p = wings[0]
     tet = tri.tetrahedron(first)
-    o, u, w, g = wings[0][1]
-    closing = tet.triangle(o).index()
-    joins, radial = link_edges(tri, tet.vertex(w).index())
-    points, path = shortest_path(joins, set(rims), closing, tet.edge(w, u).index(), tet.edge(w, g).index())
-    steps = len(path)
-    midpoint_flags = split_vertex(tri, joins, radial, points, [*path, closing], first, first + 1)
+    rim = {tri.tetrahedron(k).edge(r[hub], r[avoid]).index() for k, r in wings}
+    assert len(rim) == 2
+    a, b = [tet.edge(p[hub], p[i]).index() for i in (start, end)]
+    finish = tet.triangle(p[closing]).index()
+    joins, radial = link_edges(tri, tet.vertex(p[hub]).index())
+    if via is None:
+        points, path = shortest_path(joins, rim, finish, a, b)
+    else:
+        # Force passage through a direction pointing to the designated material vertex.
+        adj = defaultdict(dict)
+        for face, sides in joins.items():
+            i, j = sides[0][3]
+            if face != finish and i not in rim and j not in rim:
+                adj[i][j] = face
+                adj[j][i] = face
+        middle = next(x for x in adj[a].keys() & adj[b].keys()
+                      if any(tri.edge(x).vertex(z).index() == via for z in (0, 1)))
+        points, path = [a, middle, b], [adj[a][middle], adj[b][middle]]
+    midpoint = split_vertex(tri, joins, radial, points, [*path, finish], first, wings[1][0])
+    return len(path), midpoint
+
+
+def write(tri, src, dst):
+    start = tri.size()
+    wings = pillow_wings(tri, src, dst)
+    first, (_, u, _, g) = wings[0]
+    steps, midpoint_flags = split_pillow_tip(tri, wings, 2, 1, 3, 0, 0)
     fold_wings(tri, wings)
     r0, r1 = (tri.tetrahedron(k).edge(pos[0], pos[2]) for k, pos in wings)
     assert r0 == r1

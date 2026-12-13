@@ -27,3 +27,21 @@ $$\prod_{r=1}^m \lceil r/2\rceil \ \ge\ m!/2^m$$
 programs. The size is $4(4m+2)+38m=54m+8$. The unspent long edges between consecutive targets retain the whole target path. A fixed palette can select that path, orient it, and distinguish receipt edges and their two roles at exponential cost in the size. This reads the physical pairing of the target vertices with the surviving pivots. It does not yet order the pivots. Giving all pivot names externally costs up to $m!$, enough to absorb the bound.
 
 The [Regina verifier](verify_two_pole_payload_sweep.py) checks the two pools at every step, all remaining gap stars, the exact volume, and the survival and vertex-disjointness of all paths in the final table. Its historical corner flags implement the verification of the prescribed assignments. They are not an inverse on unmarked triangulations.
+
+## How little of the pivot order would suffice
+
+Suppose a fixed finite marking, possibly on an enlarged sphere of at most \(Cm\) tetrahedra, tells which numbered target was assigned to each of \(r\) prescribed pivot positions. The other \(m-r\) targets can then be placed in at most \((m-r)!\) ways. There are at most \(\exp(O(m))\) markings, including the choice of output size. Applying the program count gives
+\[
+\log\max_{N\le Cm} S_N\ \ge\
+\log\frac{m!}{(m-r)!}-O(m)
+\ \ge\ r\log(m-r+1)-O(m).
+\]
+With \(r=\lceil m\log^*m/\log m\rceil\), this is \(\Omega(m\log^*m)\). In particular the geometric target is a vanishing fraction of the pivot positions. Recovering their numerical positions, or bounding the ambiguity of that recovery, is essential here.
+
+An alternative only requires grouping the pivots. Suppose the original positions have a prescribed balanced partition into \(k\) classes, and one can recover the corresponding **unordered sets of numbered targets** in the final marked sphere. A given partition of the output then has at most \(k!\prod_i n_i!\) contributing programs, where \(n_i\in\{\lfloor m/k\rfloor,\lceil m/k\rceil\}\) are the prescribed class sizes. The balanced multinomial coefficient is maximal, hence it is at least \(k^m/(m+1)^k\) by the multinomial theorem. After accounting for markings one obtains
+\[
+\log\max_{N\le Cm} S_N\ \ge\ m\log k-O(m+k\log m).
+\]
+Even \(k=\lceil\exp(\log^*m)\rceil\) would suffice. Neither additional reading has been proved for this sweep.
+
+Regina's unmarked isomorphism signatures detect genuine loss already at four pivots. The 24 legal histories at \(N=224\) give 21 unmarked spheres. Eighteen have one history each and three have two. At three pivots the six histories give six distinct spheres. To reproduce these construction-specific counts, run the verifier with its --fibres option at sizes 4 and 3.

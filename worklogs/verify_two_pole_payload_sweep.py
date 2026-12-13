@@ -1,6 +1,7 @@
 """Construct a prescribed sweep and check its surviving three-edge receipts in Regina."""
 
 from argparse import ArgumentParser
+from collections import Counter
 import random
 
 from verify_folding_an_embedded_bigon import R
@@ -94,13 +95,20 @@ def write(tri, width, gap, stations):
     g = vertex(tri.tetrahedron(target), 2)
     paths = [lookup(tri, width, h, pole, (u, g)) for h, pole in zip(stations, (p, q))]
     assert all(paths)
-    first = insert_pillow(tri, (source, 3, (0, 1, 2)), (target, 3, (0, 1, 2)))
+    return write_gates(tri, (source, (0, 1, 2, 3)), (target, (0, 1, 2, 3)), paths)
+
+
+def write_gates(tri, source, target, paths):
+    """Write two simple link paths through the specified actual gates."""
+    sk, sr = source
+    tk, tr = target
+    first = insert_pillow(tri, (sk, sr[3], sr[:3]), (tk, tr[3], tr[:3]))
     wings = []
     for index in (first, first + 1):
         tet = tri.tetrahedron(index)
         labels = [vertex(tet, j) for j in range(4)]
         poles_and_ends = [vertex(tri.tetrahedron(k), c)
-                          for k, c in ((source, 0), (source, 1), (source, 2), (target, 2))]
+                          for k, c in ((sk, sr[0]), (sk, sr[1]), (sk, sr[2]), (tk, tr[2]))]
         wings.append((index, [labels.index(label) for label in poles_and_ends]))
 
     midpoints = []
@@ -127,8 +135,9 @@ def write(tri, width, gap, stations):
         _, _, copies = subdivide_ear(tri, edge.index(), vertex(tet, pc), vertex(tet, qc), edge.degree())
         returns.extend(((index, [uc, gc, pc, qc]), (copies[index], [uc, gc, qc, pc])))
 
-    # The closing edge G–U is the last panel in each three-panel strip.
-    middle_faces = [(start + 2, 0, (3, 2, 1)) for start, _ in midpoints]
+    # The closing edge G–U is the last panel in each strip.
+    middle_faces = [(start + len(path), 0, (3, 2, 1))
+                    for (start, _), path in zip(midpoints, paths)]
     insert_pillow(tri, *middle_faces)
     daughters = {}
     for index, roles in returns:
@@ -178,13 +187,31 @@ def sweep(count, seed, recognise=False, ranks=()):
     return tri, choices
 
 
+def unmarked_fibres(count):
+    """Replay legal choices and quotient the leaves by Regina isomorphism."""
+    signatures = Counter()
+    pending = [()]
+    while pending:
+        ranks = pending.pop()
+        tri, choices = sweep(count, 0, ranks=ranks)
+        if len(ranks) == count:
+            signatures[tri.isoSig()] += 1
+        else:
+            pending.extend(ranks + (i,) for i in range(choices[len(ranks)]))
+    return Counter(signatures.values())
+
+
 if __name__ == '__main__':
     parser = ArgumentParser(description=__doc__)
     parser.add_argument('--size', type=int, default=12)
     parser.add_argument('--samples', type=int, default=3)
     parser.add_argument('--recognise', action='store_true')
+    parser.add_argument('--fibres', action='store_true', help='exhaustively count unmarked multiplicities')
     args = parser.parse_args()
     assert args.size >= 1 and args.samples >= 1
+    if args.fibres:
+        print(dict(sorted(unmarked_fibres(args.size).items())))
+        raise SystemExit(0)
     for seed in range(args.samples):
         sphere, choices = sweep(args.size, seed, args.recognise)
         print(f'{sphere.size()} tetrahedra, {args.size} disjoint receipts, branching {choices}')

@@ -10,6 +10,48 @@ def paired(mates, x, y):
     mates[y] = x
 
 
+def check_end_guards(order, face_order, recorded, successor, positions):
+    """Read both proposed guard closures directly in the full width-two face."""
+    expected = []
+    for g in order:
+        def a(k, side):
+            return ("A", positions[g, k], side)
+
+        def b(k, side):
+            return ("B", (g, k), side)
+
+        expected.extend([
+            a(1, 0), ("r", g, 0), b(0, 0), a(0, 1), b(1, 1),
+            a(0, 0), b(1, 0), a(1, 1), ("r", g, 1), b(0, 1),
+        ])
+    expected.extend(("l", g, side) for g in range(len(order)) for side in (0, 1))
+    assert face_order == expected
+    index = {x: i for i, x in enumerate(face_order)}
+    rows = {("A", i, side): j for j, i in positions.items() for side in (0, 1)}
+    rows.update({("B", j, side): j for j in positions for side in (0, 1)})
+    # Each group boundary used to cut the face is an actual old rim gap.
+    for g in order:
+        i = index["A", positions[g, 1], 0]
+        assert successor[recorded[face_order[i - 1]]] == face_order[i]
+        assert face_order[i][0] == "A"
+        assert recorded[face_order[i - 1]][0] in ("r", "A")
+    for rank, g in enumerate(order):
+        for prefix in (True, False):
+            side = 0 if prefix else 1
+            left, right = ("l", g, side), ("r", g, side)
+            assert recorded[left] == right
+            start, end = (left, right) if prefix else (right, left)
+            i, j = index[start], index[end]
+            interior = face_order[i + 1:j] if i < j else face_order[i + 1:] + face_order[:j]
+            ordinary = [x for x in interior if x in rows]
+            own = [x for x in ordinary if rows[x][0] == g]
+            assert own == ([("A", positions[g, 1], 0)] if prefix else [("B", (g, 0), 1)])
+            whole_groups = set(order[:rank] if prefix else order[rank + 1:])
+            for label in positions:
+                if label[0] != g:
+                    assert sum(rows[x] == label for x in ordinary) == (4 if label[0] in whole_groups else 0)
+
+
 def check(order, width):
     groups = len(order)
     labels = [(g, j) for g in range(groups) for j in range(width)]
@@ -61,6 +103,8 @@ def check(order, width):
     first = face_order.index(expected[0])
     face_order = face_order[first:] + face_order[:first]
     assert [x for x in face_order if x[0] in ("A", "B")] == expected
+    if width == 2:
+        check_end_guards(order, face_order, recorded, successor, positions)
 
     covered = set()
     for x in labels:

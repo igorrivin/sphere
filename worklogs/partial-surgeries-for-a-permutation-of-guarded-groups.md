@@ -41,3 +41,131 @@ For the residual chart, in the gap take the subarc of \(K_j\) between its two cr
 Orient the original sphere normals from the \(A\) end to the \(B\) end of each recorded chord. At a face dart \(x\), the gap axis crosses from the side of \(x\) to the side of \(d(x)\), since its preceding and following sectors touch these respective old endpoints. Thus the crossings at \(U_j\) and \(Y_{tj}\) have opposite signs: the tubing aligns the \(A\)-to-\(B\) orientations throughout a group. The new sphere for a group represents the sum of its original spheres before filling and evaluates once on that group's surviving generator after filling. These \(b\) spheres are independent. Cutting and capping them yields a connected manifold whose fundamental group is a free factor of \(F_b\) with zero abelianization, hence trivial. By Poincaré it is \(S^3\); reversing the cuts gives the asserted connected sum. On each resulting pair of cap copies the old \(A\) ends are all on one side and the \(B\) ends all on the other. The intact factorial count above applies before these last cuts.
 
 The [original-rim verifier](verify_guarded_group_surgery.py) walks the full \(\rho d\) table, checks the ordered letters in every nonanchor interval, counts the alternating cycles and recovers the distinct chronologies.
+
+## Guard surgeries at the ends of the chronology
+
+At width two, every one of the \((b-1)!\) records above survives in
+\(\#^{b-2}(S^1\times S^2)\) with \(O(b)\) tetrahedra and a complete
+sphere system of linear total size. We take \(\#^0(S^1\times S^2)=S^3\).
+More generally one can cancel a consecutive suffix of \(h\) groups on
+the entire stock for \(O(b+h\log(h+1))\) tetrahedra. If its numerical
+group names are decreasing, the cost is \(O(b)\), including for long
+suffixes. For \(h\le b-1\) there are exactly \((b-1)!/h!\) rooted
+orders satisfying the latter condition, by freely permuting the
+relative order of the last \(h\) distinct names.
+
+Write subscripts \(0,1\) for offsets within the group under discussion.
+Inserting the actual guard darts gives its chronological block
+\[
+ V_1, r_g^0, X_0, U_0, Y_1, V_0, X_1, U_1, r_g^1, Y_0 .
+\]
+After the last group and before the first come all \(l_g^\epsilon\)
+in numerical order, side zero before side one. This follows from the
+face walk computed above. Each \(r_g^\epsilon,l_g^\epsilon\) pair
+therefore supplies one real helper arc \(\beta\) in the cut-open chart.
+For a suffix guard take side one and its forward interval from \(r_g^1\)
+to \(l_g^1\). Its ordinary interior darts are exactly its own \(Y_0\)
+and the eight darts of every later group. For a prefix guard take side
+zero, going from \(l_g^0\) through the wrap to \(r_g^0\). This sees all
+earlier groups and its own \(V_1\). The two individual own crossings
+have opposite signs in the orientation from the source ends to the
+target ends. The unsigned own incidence is one in either case.
+
+These intervals are realized with the gap in the original surface.
+Between ordinary consecutive groups \(g,h\), the face step from the
+last \(Y_0\) in \(g\) to the first \(V_1\) in \(h\) uses the original
+gap from the mate of \(Y_0\) to \(V_1\), between consecutive
+source groups. Put \(J\) there whenever treating both a nonempty
+prefix and a disjoint nonempty suffix, taking a group boundary
+between them. For a suffix alone use the original gap before
+\(A_0^0\), after the last numerical right guard. The linear face order
+then starts at the first group of the full chronology. With this latter cut every suffix
+interval is contained in the resulting linear list.
+
+Within either end family, decreasing numerical order makes the
+intervals nested. Use separate rectangles in \(J\times D^2\) for the
+prefix and suffix. The rectangles are products of \(J\) with distinct
+arcs in \(D^2\) starting at the same boundary point and otherwise
+disjoint. Use a third such rectangle for the ordinary nonanchor
+helpers. Their endpoints on the shared row are distinct. On each
+rectangle the closing arcs are disjoint and can be chosen monotone
+along \(J\). They cut the rectangle into polygons of total perimeter
+\(O(b)\). The three rectangles and the outer boundary cut the handle
+into ball sectors, which can be meshed by coning compatible boundary
+triangulations. The corresponding shifted helper arcs on the horizontal
+page are disjoint. This realizes any decreasing prefix and disjoint
+decreasing suffix together. Taking the single first and single last
+groups gives the all-order \(b-2\) assertion. In the fixed normalization
+starting at group zero the first group is the least numerical name,
+so this prefix consists of one group whenever it is decreasing.
+
+For the unsigned intersection proof let \(H_g\) denote the nonanchor
+surgery curve in group \(g\), and \(K_g\) its chosen guard curve. The
+two old rows meet \(H_g\) once each. A suffix \(K_g\) meets row zero
+once in its own group and misses row one there. Earlier selected
+suffix curves are the only extra curves that can meet these rows. A
+prefix \(K_g\) meets its own row one once and misses row zero there,
+with extra intersections only from later selected prefix curves.
+Unselected groups meet just their own \(H_g\). Drill the curves.
+At the earliest selected suffix group, the punctured row one kills
+the meridian of \(H_g\), and then row zero kills the meridian of
+\(K_g\). Proceed forward through the suffix. For the prefix start
+with its last group and proceed backwards, exchanging the two row
+roles. An unselected group kills its single meridian directly.
+All these statements use actual single intersections on the indicated
+row after the already trivial meridians have been removed from its
+boundary relation.
+
+Thus the drilled exterior still has the original free group. After
+longitude filling of the \(H_g\), there is one letter per group. Each
+selected guard longitude contains its own group letter once, with
+other letters only from preceding groups of its selected prefix or
+following groups of its selected suffix. These longitudes eliminate
+one letter per selected group. The tubed sphere described above for
+each unselected group misses every guard curve. It survives and
+evaluates once on its surviving group letter and zero on the others.
+These spheres are therefore independent and form a complete reducing
+system by the same connected-cut and free-factor argument. Only these
+unselected witnesses have to be present in the final triangulation.
+In their groups the two old sheets meet one short \(H_g\) closure
+and no guard closure. Subdividing these incidences and installing
+their tubes costs \(O(b)\) in total. The possibly many intersections
+with *selected* old sheets were used only in the topological proof.
+The marked rim and chord cores stay on their spare page throughout.
+
+For an arbitrary suffix, start each guard closure at its chronological
+\(r_g^1\) on one rectangle and run it monotonically forward to a
+cross-section just after the last ordinary dart and before the first
+left guard. In the rectangle insert each
+new strand closest to the edge carrying the chronological starts,
+and place the exits on the final transverse side in their resulting
+order. The cut rectangle has total perimeter \(O(b+h)\) both before
+and after including the arcs. Each strand has already crossed exactly
+the same switch-sphere rows as in the suffix computation. The region
+from that transverse side through the rest of the left-guard list
+contains no switch-sphere slices. In a ball there, pair the \(h\)
+exits with their specified \(l_g^1\) ends. Its boundary has \(O(b+h)\)
+faces including the port disks. The [relative pairing-ball
+construction](euler-pattern-pruning-by-unmarked-ball-replacements.md#a-relative-pairing-ball)
+realizes every prescribed pairing by disjoint proper arcs at a total
+cost \(O(b+h\log(h+1))\). The ball meets the first rectangle at the
+exit ports, the horizontal helpers at the left-guard ports, and no
+residual witness. The disjoint closed curves therefore have the same
+incidence certificate even if these last arcs are knotted. In
+particular the full stock permits \(h=\lfloor b/\log(b+1)\rfloor\)
+additional guard surgeries at linear size. At this choice the saving
+from the remaining cap pairings is of exponential order in \(b\).
+
+## How many suffixes survive in the uncoloured sphere
+
+The final cuts preserve every chord of every cancelled suffix group. Before tubing, each such chord meets just its own old disk. The only remaining tubes join the two old spheres inside one other chronological group along part of its short nonanchor helper. These tubes miss the chord archive at its spare horizontal level. The original order rail also misses all remaining spheres. After capping, the source and target intervals of that rail still give the numerical name at each of the last \(h\) chronological positions directly.
+
+For \(0\le h\le b-1\), the first group is fixed to be zero. Every ordered choice of \(h\) distinct names from the other \(b-1\) occurs as the suffix of some full order. There are exactly \((b-1)!/(b-1-h)!\) such suffixes. When \(h=b\), all \((b-1)!\) full orders are read. These counts transfer to uncoloured spheres with a constant change in volume. Use finite roles for the oriented rooted rail, its sites and the chord paths, and take a fixed simplicial subdivision. Colour the maximal flags by their roles and distinguish the four neighbours of one root flag by their missing ranks. Rank propagation recovers the marked complex. The bounded facet subdivisions of Adiprasito–Lackenby–Souto–Yashfe encode the finite palette injectively on isomorphism classes. Distinct suffixes therefore give distinct uncoloured sphere triangulations. [Theorem 33](https://arxiv.org/pdf/2509.06275#page=23) · [Flag colouring for protected paths](expanding-matchings-and-recoverable-sphere-surgery.md#recovering-the-action-after-surgery)
+
+For an absolute \(C\) and \(1\le h<b\),
+
+\[
+ \sum_{N\le C(b+h\log(h+1))}S_N\ \ge\ \frac{(b-1)!}{(b-1-h)!}.
+\]
+
+At \(h=\lfloor b/\log b\rfloor\) the logarithm of the right side is \((1-o(1))b\), and the size is \(O(b)\). At \(h=b\) the construction gives \((b-1)!\) distinct uncoloured spheres at size \(O(b\log b)\). A return tangle of cost \(O(b)\) at \(h\asymp b\log^* b/\log b\), with the same suffix inventory, would give \(\Omega(b\log^* b)\) in the logarithm at linear size. The construction above prices the return tangle at \(O(b\log^* b)\) at that choice of \(h\).

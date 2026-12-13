@@ -155,11 +155,14 @@ def backup_panels(tri, width, gap):
         yield from search(0)
 
 
-def clocks(tri, width, receipts):
+def clocks(tri, width, receipts, detours=None):
     gaps = {3 * i for i in receipts}
     retained = [j for j in range(width) if j not in gaps]
     possible = []
     for j in retained:
+        if detours and j in detours:
+            possible.append({detours[j]})
+            continue
         possible.append(
             {
                 tuple(vertex(tri.tetrahedron(r * width + j), a) for a in (3, 1))

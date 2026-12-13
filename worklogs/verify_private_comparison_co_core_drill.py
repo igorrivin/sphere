@@ -18,7 +18,7 @@ def name_new_cells(t, prefix):
             cell.setDescription(f"{prefix}:{cell.index()}")
 
 
-def truncate_vertex(t, bad, stage, traced_faces=None):
+def truncate_vertex(t, bad, stage, traced_faces=None, chamber_records=None):
     """Truncate only this vertex, retaining uncut chambers and their old edge records."""
     out = R.Triangulation3()
     outer = {}
@@ -29,6 +29,8 @@ def truncate_vertex(t, bad, stage, traced_faces=None):
     def make_cell(old, corners, outside, keep=False):
         cell = out.newTetrahedron()
         cell.setDescription(old.description() if keep else f"drill{stage}:{cell.index()}")
+        if chamber_records is not None:
+            chamber_records[cell.description()] = old.description(), tuple(corners)
         for a, b in combinations(range(4), 2):
             if corners[a][0] == corners[b][0] == "v":
                 i, j = sorted((corners[a][1], corners[b][1]))

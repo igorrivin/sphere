@@ -88,7 +88,7 @@ def prism_extension(t, potentials, cap, old_size, stage):
     assert edge_colours(t, potentials) == weights
 
 
-def normal_disks(t, potentials, genus, check_cut, inventory=None):
+def disk_coordinates(t, potentials, genus):
     vectors = [[0] * (7*t.size()) for _ in range(genus)]
     for tet in t.tetrahedra():
         values = potentials[tet.description()]
@@ -106,6 +106,11 @@ def normal_disks(t, potentials, genus, check_cut, inventory=None):
             singleton, = (s for s in (ones, zeroes) if len(s) == 1)
             position = singleton[0]
         vectors[bit.bit_length()-1][7*tet.index()+position] = 1
+    return vectors
+
+
+def normal_disks(t, potentials, genus, check_cut, inventory=None):
+    vectors = disk_coordinates(t, potentials, genus)
     for coordinates in vectors:
         surface = R.NormalSurface(t, R.NormalCoords.Standard, coordinates)
         assert surface.isConnected() and surface.isOrientable()

@@ -1,7 +1,8 @@
 """Check a sphere carrying a pairing, its retained cells, and repairs by cap disks."""
 
 import argparse
-from collections import defaultdict, deque
+from collections import defaultdict
+from heapq import heappop, heappush
 from itertools import count
 
 from verify_cap_shore_region_cost import Components
@@ -9,6 +10,7 @@ from verify_connector_support_homology import add_column, chain_data, triangle_d
 from verify_double_folded_sensor_returns import fold, matching_bigon
 from verify_filtered_lookup_run_repairs import cyclic_equal
 from verify_private_bridge_tree_fillings import edges_between, physical_face
+from verify_single_active_guard_harvests import subdivide_edge
 from verify_target_pillow_receiver_duals import G, Q, U, V
 from verify_target_transport_of_the_connector_bridge import (
     ConnectorPacket, FaceTable, refan_cap_prefix, two_direction_book,
@@ -75,13 +77,36 @@ def return_path(table, head, active, retired):
     return faces, names
 
 
-def build(order):
+def registered_groups(order, marked):
+    """Give each marked returning rank a singleton and pool intervening ranks."""
+    groups = {}
+    for j in sorted({pair for pair, rank in marked}):
+        if not 0 <= j < len(order) // 2:
+            raise ValueError(f'No pair at position {j}')
+        lo, hi = sorted(order[2*j:2*j+2])
+        visitors = sorted(x for x in order[2*j+2:] if lo < x < hi)
+        selected = {rank for pair, rank in marked if pair == j}
+        if not selected.issubset(visitors):
+            raise ValueError(f'Only later targets inside ({lo}, {hi}) can mark pair {j}')
+        blocks = []
+        for x in visitors:
+            if not blocks or x in selected or blocks[-1][-1] in selected:
+                blocks.append([])
+            blocks[-1].append(x)
+        assert len(blocks) <= 2 * len(selected) + 1
+        groups[j] = blocks
+    return groups
+
+
+def build(order, groups=None, landmark_word=None):
     n = len(order)
     assert n > 0 and n % 2 == 0 and sorted(order) == list(range(n))
     target_start = 7*n + 4
     tri, refs, sites = two_direction_book(12*n + 7)
     packet, fresh = ConnectorPacket(), count(-1, -1)
     sensors, retired, heads, tails = [], [], [], []
+    groups = {} if groups is None else groups
+    positions, marked_paths, cap_contacts = defaultdict(dict), {}, []
     visits = 0
     for i in range(n // 2):
         base = 14*i
@@ -95,12 +120,15 @@ def build(order):
         pos = (source, source+1, target_start+5*rank)
         a, _, b = (sites[x] for x in pos)
         tri, table, c, head, first = install(tri, refs, sites, pos, packet, fresh)
-        faces, names = return_path(table, head, sensors[j:], retired)
+        routes = [(t, positions[rank].get(k, default)) for k, (t, default) in enumerate(retired)]
+        faces, names = return_path(table, head, sensors[j:], routes)
+        assert set(positions[rank].values()).issubset(names)
         w, start, length = close(tri, refs, table, c, head, first, source, a,
                                  faces, names[:-1], fresh)
         visits += (length-5) // 4
         if length > 5:
             tails.append(w)
+            cap_contacts.extend((w, z) for z in positions[rank].values())
             w = next(fresh)
             refan_cap_prefix(tri, refs, start, length, tails[-1],
                              ['target', Q, a, 'source', sensors[j], 'outside'], w)
@@ -115,10 +143,24 @@ def build(order):
             table, tip = retire(tri, refs, fresh, table, sensors[j], sites[14*j],
                                 (heads[-2][0], w))
             retired.append((tip, heads[-2][0]))
+            if j in groups:
+                cur, end = heads[-2][0], w
+                marked_paths[j] = [cur]
+                for block in groups[j]:
+                    z = next(fresh)
+                    tri, refs = subdivide_edge(tri, refs, cur, end, z)
+                    marked_paths[j].append(z)
+                    for x in block:
+                        positions[x][j] = z
+                    cur = z
+                marked_paths[j].append(end)
+                table = FaceTable(tri, refs)
     rim = set()
     for i in range(0, n, 2):
         (a, b), (c, d) = heads[i:i+2]
-        for x, y in [(b, a), (a, c), (c, d)]:
+        middle = marked_paths.get(i//2, [a, c])
+        marked_path = [b, *middle, d]
+        for x, y in zip(marked_path, marked_path[1:]):
             assert len(edges_between(tri, table, x, y)) == 1
         for station in (b, d):
             f, = table.lookup((Q, U, station))
@@ -131,11 +173,61 @@ def build(order):
               for em in tri.edge(rail).embeddings()]
     assert cyclic_equal([x for x in around if x in station_set], targets)
 
-    assert tri.size() == 236*n + 56 + 8*visits + 4*len(tails)
+    assert all(edges_between(tri, table, h, z) for h, z in cap_contacts)
+    inserted = sum(map(len, groups.values()))
+    assert tri.size() == 236*n + 56 + 2*inserted + 8*visits + 4*len(tails)
+    if landmark_word is not None:
+        check_landmark_readers(tri, table, set(tails), heads, positions, marked_paths,
+                               targets, landmark_word)
     return tri, table, set(tails), visits
 
 
-def crosscut_repairs(tri, table, tails, present, basis):
+def check_landmark_readers(tri, table, tails, heads, positions, paths, targets, word):
+    """Put the two reading faces for each letter on the same physical GH edge."""
+    q = len(heads)//2
+    landmarks = q - len(word)
+    faces = set()
+    for tet in tri.tetrahedra():
+        if all(table.names[tet.vertex(i).index()] not in tails for i in range(4)):
+            faces.update(tet.triangle(i).index() for i in range(4))
+    edges, boundaries = triangle_data(tri)
+    present, _, rank = chain_data(tri, faces, edges, boundaries)
+    selected = set()
+    steps = [set() for _ in range(3)]
+    for x, letter in enumerate(word):
+        w, b = heads[2*(landmarks+x)+1]
+        z = positions[q+x][letter]
+        assert z in paths[letter][1:-1] and edges_between(tri, table, b, w)
+        h, = (h for h in tails if table.lookup((G, h, w)))
+        pairs = [(a, c) for a in table.lookup((G, h, w)) for c in table.lookup((G, h, z))
+                 if table.edge_id(a, G, h) == table.edge_id(c, G, h)
+                 and table.edge_id(a, G, w) in present and table.edge_id(c, G, z) in present]
+        assert pairs
+        for t, f, _ in pairs[0]:
+            selected.add(tri.tetrahedron(t).triangle(f).index())
+        for ids, ends in zip(steps, [(b, w), (w, h), (h, z)]):
+            edge, = edges_between(tri, table, *ends)
+            ids.add(edge.index())
+    assert len(selected) == 2*len(word)
+    assert chain_data(tri, faces | selected, edges, boundaries)[2] == rank
+    row_of = {z: j for j, chain in paths.items() for z in chain[1:-1]}
+    decoded = targets[q:q+len(word)]
+    for ids in steps:
+        opposite = {}
+        for ei in ids:
+            edge = tri.edge(ei)
+            a, b = (table.names[edge.vertex(i).index()] for i in range(2))
+            assert a != b and a not in opposite and b not in opposite
+            opposite[a], opposite[b] = b, a
+        decoded = [opposite[v] for v in decoded]
+    assert [row_of[z] for z in decoded] == list(word)
+    print('Landmarks, letters, reader triangles, rank before and after:',
+          landmarks, len(word), len(selected), rank, rank)
+    _, repair = triangle_graph_repair(tri, table, tails, faces | selected, edges, boundaries)
+    print('Reader triangles plus a joint zero-rank repair:', len(selected) + repair)
+
+
+def cap_references(tri, table, tails, present):
     # A cap slot has two side faces with the same physical h-x edge.
     slots = defaultdict(list)
     for f in tri.triangles():
@@ -153,19 +245,38 @@ def crosscut_repairs(tri, table, tails, present, basis):
         if x in present and y in present:
             references.setdefault(h, (f, g, (1 << x) ^ (1 << y)))
     assert set(references) == tails
-    root = -1
-    graph, comparisons = defaultdict(list), []
+    return slots, references
+
+
+def crosscut_repairs(tri, table, tails, present, basis, outer_faces=()):
+    slots, references = cap_references(tri, table, tails, present)
+    transitions = []
     for (h, _), ((f, x, _), (g, y, _)) in slots.items():
         u, v, ref = references[h]
         if f == u and g == v:
             continue
+        vector = ref ^ (1 << x) ^ (1 << y)
+        transitions.append((x, y, vector, (u, v, f, g)))
+
+    for fi in sorted(outer_faces):
+        face = tri.triangle(fi)
+        g, = (k for k in range(3) if table.names[face.vertex(k).index()] == G)
+        basal = face.edge(g).index()
+        assert basal in present
+        x, y = (face.edge(k).index() for k in range(3) if k != g)
+        transitions.append((x, y, (1 << x) ^ (1 << y) ^ (1 << basal), (fi,)))
+    return rooted_repairs(transitions, present, basis)
+
+
+def rooted_repairs(transitions, present, basis):
+    root = -1
+    graph, comparisons = defaultdict(list), []
+    for idx, (x, y, vector, faces) in enumerate(transitions):
         left = root if x in present else x
         right = root if y in present else y
-        vector = ref ^ (1 << x) ^ (1 << y)
-        index = len(comparisons)
-        graph[left].append((right, index))
-        graph[right].append((left, index))
-        comparisons.append((left, right, vector, (u, v, f, g)))
+        graph[left].append((right, idx))
+        graph[right].append((left, idx))
+        comparisons.append((left, right, vector, faces))
 
     single_basis, single = basis.copy(), set()
     for left, right, vector, faces in comparisons:
@@ -173,18 +284,22 @@ def crosscut_repairs(tri, table, tails, present, basis):
             single.update(faces)
 
     parent, distance, potential = {}, {root: 0}, {root: 0}
-    queue = deque([root])
+    serial = count()
+    queue = [(0, next(serial), root)]
     while queue:
-        node = queue.popleft()
+        d, _, node = heappop(queue)
+        if distance[node] != d:
+            continue
         for other, idx in graph[node]:
-            if other in distance:
+            cost = d + len(comparisons[idx][3])
+            if other in distance and distance[other] <= cost:
                 continue
             parent[other] = node, idx
-            distance[other] = distance[node] + 1
+            distance[other] = cost
             potential[other] = potential[node] ^ comparisons[idx][2]
-            queue.append(other)
+            heappush(queue, (cost, next(serial), other))
     assert graph.keys() <= distance.keys()
-    candidates = sorted(comparisons, key=lambda c: distance[c[0]] + distance[c[1]])
+    candidates = sorted(comparisons, key=lambda c: distance[c[0]] + distance[c[1]] + len(c[3]))
     chosen = set()
     for left, right, vector, faces in candidates:
         if not add_column(basis, potential[left] ^ potential[right] ^ vector):
@@ -197,7 +312,32 @@ def crosscut_repairs(tri, table, tails, present, basis):
     return single, chosen
 
 
-def core_test(tri, table, tails, n):
+def triangle_graph_repair(tri, table, tails, faces, edges, boundaries):
+    present, _, rank = chain_data(tri, faces, edges, boundaries)
+    _, references = cap_references(tri, table, tails, present)
+    reference_faces = {fi for f, g, _ in references.values() for fi in (f, g)}
+    anchored = faces | reference_faces
+    present, basis, anchored_rank = chain_data(tri, anchored, edges, boundaries)
+    assert anchored_rank == rank
+    transitions, incident_caps = [], {}
+    for fi in sorted(edges.keys() - anchored):
+        face = tri.triangle(fi)
+        names = [table.names[face.vertex(i).index()] for i in range(3)]
+        poles = [i for i, x in enumerate(names) if x == G or x in tails]
+        assert len(poles) in (1, 2)
+        axis_corner = poles[0] if len(poles) == 1 else 3 - sum(poles)
+        assert face.edge(axis_corner).index() in present
+        x, y = (face.edge(i).index() for i in range(3) if i != axis_corner)
+        transitions.append((x, y, boundaries[fi], (fi,)))
+        incident_caps[fi] = tails.intersection(names)
+    _, chosen = rooted_repairs(transitions, present, basis)
+    used = {h for fi in chosen for h in incident_caps[fi]}
+    repair = (chosen | {fi for h in used for fi in references[h][:2]}) - faces
+    assert chain_data(tri, faces | repair, edges, boundaries)[-1] == 0
+    return len(chosen), len(repair)
+
+
+def core_test(tri, table, tails, n, inserted=0, mixed=False, all_triangles=False):
     structural, owner, equators, banks = set(), {}, defaultdict(set), {}
     for t in tri.tetrahedra():
         corners = {table.names[t.vertex(k).index()]: k for k in range(4)}
@@ -209,7 +349,7 @@ def core_test(tri, table, tails, n):
         owner[t.index()] = h
         equators[h].add(t.triangle(corners[G]).index())
         banks[t.index()] = t.edge(corners[G], corners[h]).index()
-    assert len(structural) == 236*n + 56
+    assert len(structural) == 236*n + 56 + 2*inserted
     faces = {tri.tetrahedron(t).triangle(j).index() for t in structural for j in range(4)}
     edges, boundaries = triangle_data(tri)
     present, basis, rank = chain_data(tri, faces, edges, boundaries)
@@ -238,11 +378,21 @@ def core_test(tri, table, tails, n):
         if not forest.merge(a, b):
             repair.update(equators[h])
     repaired_rank = chain_data(tri, faces | repair, edges, boundaries)[-1]
-    crosscuts, pooled = crosscut_repairs(tri, table, tails, present, basis)
+    outer = set()
+    if mixed:
+        for i, h in owner.items():
+            tet = tri.tetrahedron(i)
+            k, = (k for k in range(4) if table.names[tet.vertex(k).index()] == h)
+            outer.add(tet.triangle(k).index())
+        outer.difference_update(faces)
+    crosscuts, pooled = crosscut_repairs(tri, table, tails, present, basis, outer)
     after_cuts = chain_data(tri, faces | crosscuts, edges, boundaries)[-1]
     assert len(crosscuts) <= 4*(rank-after_cuts)
     pooled_rank = chain_data(tri, faces | pooled, edges, boundaries)[-1]
     assert pooled_rank == 0
+    if all_triangles:
+        selected, total = triangle_graph_repair(tri, table, tails, faces, edges, boundaries)
+        print('Triangle graph, selected faces, total with references, final rank:', selected, total, 0)
     return ((len(structural), rank, len(repair), repaired_rank),
             (len(crosscuts), after_cuts), (len(pooled), pooled_rank))
 
@@ -260,14 +410,38 @@ def guarded_target_order(perm):
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('order', type=int, nargs='+', help='consecutive entries are one paired group')
-    parser.add_argument('--guarded-order', action='store_true',
+    inputs = parser.add_mutually_exclusive_group()
+    inputs.add_argument('--guarded-order', action='store_true',
                         help='interpret the arguments as the order of the variable high targets')
+    inputs.add_argument('--landmark-word', type=int, metavar='B',
+                        help='interpret the arguments as letters in a B-landmark alphabet')
     parser.add_argument('--recognise', action='store_true')
+    parser.add_argument('--mark-return', nargs=2, type=int, action='append', default=[],
+                        metavar=('PAIR', 'TARGET'), help='reserve a position on a retired pair')
+    parser.add_argument('--outer-faces', action='store_true',
+                        help='allow one-triangle steps across the base of a cap as well')
+    parser.add_argument('--all-triangles', action='store_true',
+                        help='also search the graph of all individual triangles after anchoring each cap')
     args = parser.parse_args()
     order = guarded_target_order(args.order) if args.guarded_order else args.order
-    tri, table, tails, visits = build(order)
+    word = None
+    marks = set(map(tuple, args.mark_return))
+    if args.landmark_word is not None:
+        word, b = args.order, args.landmark_word
+        if b <= 0 or any(letter < 0 or letter >= b for letter in word) or marks:
+            parser.error('Specify a positive alphabet size and letters in its range without --mark-return')
+        k, q = len(word), len(word) + b
+        highs = [*range(k, q), *range(k)]
+        order = [v for i, high in enumerate(highs) for v in (q-1-i, q+high)]
+        marks = {(letter, q+x) for x, letter in enumerate(word)}
+    groups = registered_groups(order, marks)
+    tri, table, tails, visits = build(order, groups, word)
+    inserted = sum(map(len, groups.values()))
+    if groups:
+        print('Interior registered positions and added tetrahedra:', inserted, 2*inserted)
     print('Chronological size, visits and long centres:', tri.size(), visits, len(tails))
-    disks, cuts, pooled = core_test(tri, table, tails, len(order))
+    disks, cuts, pooled = core_test(tri, table, tails, len(order), inserted,
+                                    args.outer_faces, args.all_triangles)
     print('Core size, initial rank, repair triangles, final rank:', *disks)
     print('Crosscut triangles, final rank:', *cuts)
     print('Crosscut triangles using shared missing spokes, final rank:', *pooled)

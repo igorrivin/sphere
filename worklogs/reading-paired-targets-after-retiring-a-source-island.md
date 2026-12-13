@@ -81,3 +81,37 @@ The native verifier accepts this input using \(\texttt{--guarded-order}\). Some 
 | \(1,3,0,2\) | 48 | 4 | 46 | 0 |
 
 For the 48-target row the four selected walks have lengths \(1,1,4,6\); their reference faces overlap. This family would prove a superexponential lower bound if \(\exp(\Omega(k\log k))\) of its choices admit successful histories and repairs of \(o(k\log k)\) triangles. The fixed neighbours alone do not prove this cost bound.
+
+## Sparse markings on several retired pairs
+
+Consider a successful ranked return history. On a retired pair with \(r>0\) designated future visits, give each designated target a singleton position. Put every nonempty intervening block of undesignated targets, in numerical order, at one further position. There are at most \(2r+1\) positions. Install them as interior vertices of the original degree-two middle edge. This costs at most \(4r+2\) tetrahedra regardless of the number of undesignated visits. The cap still takes four sides through this pair. The verifier checks each chosen path in the current link and the final edge from its long centre to its registered position. Prescribing a numerical order for these positions requires an admissible return on every subsequent slit.
+
+Here is a word family in which the matching of the input stations can be held fixed. For an alphabet of size \(B\) and a word of length \(k\), set \(q=B+k\). Use successive low targets \(q-1,\ldots,0\) and add \(q\) to the successive high ranks
+\[
+ k,k+1,\ldots,k+B-1,\quad 0,1,\ldots,k-1 .
+\]
+The first \(B\) pairs are the landmarks. Letter \(j\) at position \(x\) designates the return of target \(q+x\) on landmark \(j\). At most \(2k+B\) interior vertices suffice in total. Each landmark has its own numerical high endpoint and its own marked middle path.
+
+For the reading at \(x\), let \(W,H,z\) be its short head, long centre and selected position. Require faces \(GHW, GHz\) on the same true \(GH\), with both \(GW,Gz\) in the core. Including the two faces preserves first homology. Indeed, their free edges \(HW,Hz\) eliminate the two triangles, after which \(H\) is a leaf on \(GH\). The fresh \(H\)'s make these additions independent. In the enlarged complex the three marked edges \(bW,WH,Hz\) lead from the target on the numerical rail to exactly one landmark path. The three edge roles and the landmark paths use a fixed palette. The landmark index is recovered from its endpoint on the rail. The verifier follows the actual edge IDs from the independently checked order around that rail.
+
+Write \(A_{B,k}(t)\) for the number of distinct words with successful registered histories whose core **including these readers** admits a zero-rank repair of at most \(t\) triangles. The regular-neighbourhood and marking construction above gives, for an absolute constant \(C\),
+\[
+ \sum_{N\le C(k+B+t)} S_N\ \ge\ A_{B,k}(t).
+\]
+Thus the printing and reading costs are linear even for a growing alphabet. For instance, when \(B\to\infty\) and \(B\le k\), a stock with \(\log A_{B,k}(t)\ge c k\log B\) and \(t=o(k\log B)\) would give unbounded exponential rates.
+
+## An exact graph test for triangle repairs
+
+Use binary chains. Start with the structural core, optionally with the two reader faces per used centre. Anchor each long centre by the two faces of one reference slot, as in the four-face calculation above. Denote the resulting subcomplex by \(K\). With readers present, the first bank already has a \(GH\) edge. A reference at a new slot then adds its radial edge with the first face and the other \(GH\) edge with the second. At the reader's own slot, the existing face can be reused. The verifier checks rank before and after anchoring. Every vertex, every basal edge and both physical \(GH\) edges of each cap now belong to \(K\).
+
+Make a graph with one vertex for each missing spoke and a root for the retained spokes. Each remaining triangle contributes an edge. For \(Gxy\) and \(Hxy\) its fixed side is the retained basal \(xy\). For \(GHx\) the fixed side is the retained \(GH\). Its two other sides specify the graph endpoints. Label the edge with the entire binary boundary of the physical triangle. Let \(F\) be any set of graph edges, let \(u(F)\) count its nonempty components missing the root, and let \(L(F)\) be the span in \(H_1(K)\) of the sums of labels around graph cycles in \(F\). Then
+\[
+ b_1(K\cup F)=b_1(K)+u(F)-\dim L(F).
+\]
+Here \(K\cup F\) includes the indicated triangles and all their sides. In the relative chain complex all vertices are already in \(K\). The boundary from the added triangles to the added spokes is precisely the incidence matrix of \(F\) with the root row removed. Its cokernel has dimension \(u(F)\). Its kernel is the graph cycle space, and the connecting map sends a cycle to the sum of its full labels. Exactness of the homology sequence of the pair proves the formula. Taking all triangles includes the ambient two-skeleton and gives zero first homology. In particular the full graph is rooted and its labels span all of \(H_1(K)\).
+
+Consequently a rooted connected support carrying independent cycles spanning \(H_1(K)\) gives a repair with one triangle per graph edge, in addition to the references. The verifier builds a shortest-path tree, selects independent fundamental cycles and checks the actual repaired complex. It also tests a weighted version that allows a single outer face \(Gxy\) alongside the older four-face comparisons. The latter search repaired the 48-target guarded order \((1,3,0,2)\) with 28 added triangles. The earlier four-face search used 46.
+
+For the word \((1,2,0,1,0,2)\) on three landmarks, 13 interior positions cost 26 tetrahedra. The chronological sphere has 4,498 tetrahedra and its structural core has 4,330. Its initial rank is ten. The twelve reader faces preserve all ten classes. A further 15 actual faces kill all ten while keeping every reader. Regina recognises the chronological sphere. The repair estimate on a growing alphabet in the preceding counting inequality remains to be proved.
+
+Run `python3 -B worklogs/verify_retired_pair_cores.py --landmark-word 3 1 2 0 1 0 2 --outer-faces --all-triangles --recognise` with Regina available. Individual visits on any supplied history can be designated with repeated `--mark-return PAIR TARGET` options.

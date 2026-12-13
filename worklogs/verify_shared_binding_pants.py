@@ -14,15 +14,15 @@ TIPS = (((3, 3), (2, 1)), ((2, 3), (3, 5)))
 
 
 class DiskBook:
-    def __init__(self, count):
+    def __init__(self, count, second_gap=None):
         # The last page supplies a gap in both rectangles and the initial open ball.
         self.count = count
-        fixed = {p for edge in RAILS for p in edge}
+        second_gap = count if second_gap is None else second_gap
 
         def name(sheet, point):
             if min(point) == 0 or max(point) == 6:
                 return 'binding', point
-            if sheet < count and point in fixed:
+            if (point in RAILS[0] and sheet != count) or (point in RAILS[1] and sheet != second_gap):
                 return 'rail', point
             return sheet, point
 

@@ -40,3 +40,40 @@ For the retained core, the table uses coefficients in \(\mathbb F_2\). The prote
 | One private tip | 1996 | 2 | 0 | 8 | 0 |
 
 The two new classes in this example are discharged by two four-face comparisons with retained spokes. To turn the marking into an asymptotic improvement, one still needs a placement and a repair that control the classes carried by the original matching as well as those introduced by its markers.
+
+## Installing the mark on demand and resetting both banks
+
+The four-tetrahedron insertion needs only the two active \(GtW\) faces of the specified ordinary traversal. It can be performed immediately before that traversal. In the original simple path in the link of \(G\), the direction \(p=GW\) occurs once. Replacing its two incident path edges by
+\[
+L,p^-,Gz,p^+,R
+\]
+still gives a simple path. The only old direction duplicated by the insertion is \(p\), and \(z\) is new. The ordinary path exterior to this segment retains its old incidences.
+
+Slit along the marked path. In each bank \(s\) its copy contains
+\[
+L_s,p^-_s,Gz_s,p^+_s,R_s.
+\]
+The two middle triangles through \(Gz_s\) share the physical edges \(Gz_s\) and \(Wz\). Their other sides are the distinct \(GW\) directions \(p^-_s,p^+_s\). They form an embedded two-triangle bigon with boundary endpoints \(G,W\) and interior vertex \(z\). [Folding such a bigon](verify_folding_an_embedded_bigon.py) merges the two boundary edges and costs eight tetrahedra. Fold one bank, then the other. The first fold splits the interior vertex of its disk. The second bigon uses the copy incident to its own two faces and still has the same two boundary endpoints. On each bank the two outer faces now give the ordinary path \(L_s,GW_s,R_s\). The interior of \(tW\) lies outside both disks.
+
+Let \(H\) be the centre of the write. Its edge to the old \(z\) ends at one daughter \(z'\) after the folds. Every daughter remains joined to \(W\), a boundary vertex of both disks. Thus
+\[
+                       H\;z'\;W
+\]
+records the selected landmark after both ordinary passages have been restored. Using \(W\) as the landmark is important here. In the checked two-sided example the daughter incident to \(H\) has lost both its original edges to \(t\) after both folds. Later insertions and folds use fresh interior vertices. They preserve the previously recorded edges \(Hz'\) and \(z'W\), including when they use the same landmark \(W\) again. On any subsequent ordinary path for which the retired-relay construction is defined, this marking and restoration costs precisely \(4+4+2\cdot8=24\) additional chronological tetrahedra.
+
+### Reading a word from a spare relay
+
+The verifier first installs the landmark relays, then makes the data writes. With \(B\) landmarks including one spare and \(k\) data writes, put \(m=B+k\). Pair the descending low ranks \(m-1,\ldots,0\) in succession with high ranks \(m+x\) for
+\[
+               x=k,k+1,\ldots,m-1,\quad 0,1,\ldots,k-1.
+\]
+In the tested histories every data write visits each landmark once. Only its chosen landmark receives the diamond. The four-step word at the spare relay stays ordinary throughout. Its true \(t_0W_0\) edge gives a separate data register. Each crossing cuts the two \(Gt_0W_0\) faces on the outward and return legs. In the link of \(t_0W_0\) this inserts the data centre once on each leg. With successive targets in numerical order, their ordered list on one leg is reversed on the other. The verifier checks this circular order on the final physical edge.
+
+Retain the star of this one edge. For a checked written symbol, one \(GH z'\) triangle then retains the reading edge \(Hz'\). Its two other edges are already present, as is \(z'W\). The table reports the actual ranks at these steps. The last column counts triangles in a repair by rooted comparisons with retained spokes. The three visits to one landmark test persistence through a whole block. The alternating word tests a return to a landmark after an intervening write elsewhere.
+
+| Word | Core rank | After the spare register | After all readings | Repair faces for rank zero |
+| --- | ---: | ---: | ---: | ---: |
+| \(000\) | 2 | 4 | 4 | 12 |
+| \(0101\) | 6 | 9 | 9 | 24 |
+
+The unmarked \(0101\) history has core rank zero. The reset restores the passages and preserves the colour, while the marked core acquires homology of its own. For an asymptotic lower bound the needed estimate is on the cost of repairing that core across a growing alphabet.

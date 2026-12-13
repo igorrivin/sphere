@@ -7,7 +7,7 @@ from verify_connector_support_homology import add_column, chain_data, triangle_d
 from verify_double_folded_sensor_returns import fold, matching_bigon
 from verify_filtered_lookup_run_repairs import cyclic_equal
 from verify_independent_book_page_cuts import FaceTable, R
-from verify_private_bridge_tree_fillings import edges_between
+from verify_private_bridge_tree_fillings import edges_between, physical_face
 from verify_retired_pair_cores import crosscut_repairs, print_on_axis, retire, return_path
 from verify_target_pillow_receiver_duals import G, Q, U, V
 from verify_target_transport_of_the_connector_bridge import (
@@ -98,7 +98,18 @@ def extend_chart(tri, refs, tip, head, markers, fresh):
         w = min(links[-1] if links else columns)
     else:
         w, = links[-1] - links[-2]
-    a, b = columns[w]
+    tri, refs, z = insert_diamond(tri, refs, tip, head, columns[w], fresh)
+    markers.append(z)
+    chart(FaceTable(tri, refs), tip, head, markers)
+    return tri, refs
+
+
+def insert_diamond(tri, refs, tip, head, pair, fresh):
+    table = FaceTable(tri, refs)
+    a, b = pair
+    for x, y in ((G, head), (tip, head)):
+        assert table.edge_id(a, x, y) == table.edge_id(b, x, y)
+    assert table.edge_id(a, G, tip) != table.edge_id(b, G, tip)
     n = tri.size()
     assert tri.move02(*table.site(a, G, head), *table.site(b, G, head))
     table = FaceTable(tri, refs)
@@ -107,10 +118,28 @@ def extend_chart(tri, refs, tip, head, markers, fresh):
     assert len(repeated) == 2
     z = next(fresh)
     tri, refs = split_loop(tri, refs, tet.edge(*repeated).index(), z)
-    markers.append(z)
-    chart(FaceTable(tri, refs), tip, head, markers)
     assert tri.size() == n + 4
-    return tri, refs
+    return tri, refs, z
+
+
+def reset_banks(tri, refs, table, fresh, z, head, centre):
+    vertex = tri.tetrahedron(refs[z][0]).vertex(refs[z][1])
+    corners = [(em.simplex().index(), em.face()) for em in vertex.embeddings()]
+    groups = defaultdict(list)
+    for f in table.lookup((G, head, z)):
+        groups[table.edge_id(f, G, z)].append(f[:2])
+    assert sorted(map(len, groups.values())) == [2, 2]
+    for flags in groups.values():
+        a, b = (physical_face(tri, table, *f) for f in flags)
+        daughter, = (set(a[2]) & set(b[2])) - {G, head}
+        for x, y in ((G, daughter), (head, daughter)):
+            assert table.edge_id(a, x, y) == table.edge_id(b, x, y)
+        assert table.edge_id(a, G, head) != table.edge_id(b, G, head)
+        table = fold(tri, refs, fresh, [a, b], (G, head))
+    daughters = {table.names[tri.tetrahedron(i).vertex(k).index()] for i, k in corners}
+    saved, = [name for name in daughters if edges_between(tri, table, name, centre)
+              and edges_between(tri, table, name, head)]
+    return table, saved
 
 
 def marked_path(table, head, names):
@@ -127,8 +156,15 @@ def marked_path(table, head, names):
     return [faces for x, _, faces in paths if x == end]
 
 
-def fixture(marked, chart_only=False):
+def fixture(marked, chart_only=False, word=None):
     order = (3, 7, 2, 5, 1, 4, 0, 6)
+    landmark_count, readings = 0, []
+    if word is not None:
+        landmark_count = max(word) + 2
+        k = len(word)
+        m = landmark_count + k
+        highs = [*range(k, m), *range(k)]
+        order = tuple(v for i, x in enumerate(highs) for v in (m-1-i, m+x))
     n = len(order)
     target_start = 7*n + 4
     tri, refs, sites = two_direction_book(12*n + 7)
@@ -149,7 +185,18 @@ def fixture(marked, chart_only=False):
             tri, refs, sites, (source, source+1, target_start+5*rank), packet, fresh
         )
         faces, names = return_path(table, head, sensors[j:], retired)
-        if marked and rank == 5:
+        data_write = word is not None and i % 2 and j >= landmark_count
+        if marked and data_write:
+            tip, hub = retired[word[j-landmark_count]]
+            k = names.index(hub)
+            assert names[k-1:k+2] == [tip, hub, tip]
+            tri, refs, z = insert_diamond(tri, refs, tip, hub, faces[k-1:k+1], fresh)
+            table = FaceTable(tri, refs)
+            names[k:k+1] = [hub, z, hub]
+            routes = marked_path(table, head, names)
+            assert routes
+            faces = routes[0]
+        elif marked and word is None and rank == 5:
             t, w = retired[0]
             k = names.index(w)
             assert names[k-1:k+2] == [t, w, t]
@@ -170,12 +217,15 @@ def fixture(marked, chart_only=False):
                                [(V, c), (G, c)], (G, V))
         table = fold(tri, refs, fresh, pair, (G, V))
         table = print_on_axis(tri, refs, table, (Q, V), b, w)
+        if marked and data_write:
+            table, saved = reset_banks(tri, refs, table, fresh, z, hub, old)
+            readings.append((old, saved, hub, rank))
         heads.append((w, b))
         if i % 2:
             table, t = retire(tri, refs, fresh, table, sensors[j], sites[14*j],
                               (heads[-2][0], w))
             retired.append((t, heads[-2][0]))
-            if i == 1 and marked:
+            if i == 1 and marked and word is None:
                 for _ in range(3 if chart_only else 1):
                     tri, refs = extend_chart(tri, refs, t, heads[-2][0], markers, fresh)
                 if chart_only:
@@ -187,6 +237,39 @@ def fixture(marked, chart_only=False):
             faces.update(tet.triangle(k).index() for k in range(4))
     edges, boundaries = triangle_data(tri)
     present, basis, rank = chain_data(tri, faces, edges, boundaries)
+    if word is not None:
+        if not marked:
+            return rank
+        tip, hub = retired[landmark_count-1]
+        rail, = edges_between(tri, table, tip, hub)
+        numerical = set()
+        ring = []
+        by_centre = {h: position for h, _, _, position in readings}
+        for em in rail.embeddings():
+            tet = em.simplex()
+            numerical.update(tet.triangle(f).index() for f in range(4))
+            name = table.names[tet.vertex(em.vertices()[2]).index()]
+            if name in by_centre:
+                ring.append(by_centre[name])
+        expected = sorted(by_centre.values())
+        assert cyclic_equal(ring, expected + expected[::-1])
+        present, _, rim_rank = chain_data(tri, faces | numerical, edges, boundaries)
+        wings = set()
+        for h, saved, hub, _ in readings:
+            assert len(edges_between(tri, table, h, saved)) == 1
+            e, = edges_between(tri, table, saved, hub)
+            assert e.index() in present
+            choices = [f for f in table.lookup((G, h, saved))
+                       if all(table.edge_id(f, G, v) in present for v in (h, saved))]
+            assert choices
+            f = choices[0]
+            wings.add(tri.tetrahedron(f[0]).triangle(f[1]).index())
+        assert len(wings) == len(word)
+        selected = faces | numerical | wings
+        present, basis, decoded_rank = chain_data(tri, selected, edges, boundaries)
+        single, _ = crosscut_repairs(tri, table, tails, present, basis)
+        final = chain_data(tri, selected | single, edges, boundaries)[2]
+        return rank, rim_rank, decoded_rank, len(single), final
     single, _ = crosscut_repairs(tri, table, tails, present, basis.copy())
     remaining = chain_data(tri, faces | single, edges, boundaries)[2]
     image = 0
@@ -214,3 +297,12 @@ if __name__ == '__main__':
     print('Tetrahedra, core rank, protected cycle rank, repair faces, final rank')
     print('Ordinary', *baseline)
     print('Marked', *marked)
+    word = (0, 1, 0, 1)
+    assert fixture(False, word=word) == 0
+    result = fixture(True, word=word)
+    assert result == (6, 9, 9, 24, 0)
+    print('Double reset 0101: core, register and decoded ranks, repair faces, final rank')
+    print(*result)
+    block = fixture(True, word=(0, 0, 0))
+    assert block == (2, 4, 4, 12, 0)
+    print('Double reset 000', *block)

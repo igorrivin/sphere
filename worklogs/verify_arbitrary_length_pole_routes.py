@@ -2,7 +2,7 @@
 
 from argparse import ArgumentParser
 from collections import Counter, defaultdict, deque
-from itertools import combinations
+from itertools import combinations, pairwise
 from random import Random
 
 from verify_two_choice_meridian_splice import R, at, stock, vertices
@@ -219,6 +219,27 @@ def decode_unmarked(tri):
     return matching_orbit(len(left), len(right), pairs)
 
 
+def chord_route_lengths(left_width, right_width, pairs):
+    """Compute the lengths in the active tree from its cuts of the station circle."""
+    circumference = left_width + right_width
+    barriers = Counter()
+    for i, j in pairs:
+        start, stop = i, left_width + j
+        cuts = {start, stop}
+        length = 0
+        for (u, v), multiplicity in list(barriers.items()):
+            if (start < u < stop) != (start < v < stop):
+                cuts.update((u, v))
+                length += multiplicity
+                del barriers[u, v]
+        # Repeated cuts at one position enclose no available station.
+        ordered = sorted(cuts, key=lambda v: (v - start) % circumference)
+        barriers[start, stop] += 2
+        for a, b in pairwise(ordered + ordered[:1]):
+            barriers[min(a, b), max(a, b)] += 1
+        yield length
+
+
 def verify(n, seed, recognise, right_width=None, jobs=None, unmarked=False, shuffle_sources=False):
     right_width = n if right_width is None else right_width
     jobs = min(n, right_width) if jobs is None else jobs
@@ -250,6 +271,8 @@ def verify(n, seed, recognise, right_width=None, jobs=None, unmarked=False, shuf
         active.extend((off + k, f, cs) for k, f, cs in spokes)
         read(tri, tags, receipts)
         lengths.append(d)
+    predicted = chord_route_lengths(n, right_width, [(i, j) for i, j, _ in receipts])
+    assert lengths == list(predicted)
     total = tri.size()
     if unmarked:
         copy = R.Triangulation3.fromIsoSig(tri.isoSig())

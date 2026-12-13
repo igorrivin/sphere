@@ -110,7 +110,7 @@ def report(results, expected=None):
     print(f"Chronological volumes {dict(sorted(volumes.items()))}.")
     if expected is not None:
         assert sum(ranks.values()) == expected
-    return ranks
+    return len(signatures), ranks
 
 
 if __name__ == "__main__":
@@ -122,7 +122,13 @@ if __name__ == "__main__":
         parser.error("order and worker count must be positive")
     if args.order is None:
         examples = [*permutations(range(3)), (1, 3, 0, 4, 2)]
-        assert report(map(check_matching, examples)) == {(0, 0, 0): 6, (1, 1, 0): 1}
+        distinct, ranks = report(map(check_matching, examples))
+        assert distinct == 7 and ranks == {(0, 0, 0): 6, (1, 1, 0): 1}
     else:
         with ProcessPoolExecutor(max_workers=args.workers) as pool:
-            report(pool.map(check_matching, permutations(range(args.order))), factorial(args.order))
+            total = factorial(args.order)
+            distinct, ranks = report(pool.map(check_matching, permutations(range(args.order))), total)
+        if args.order <= 5:
+            assert distinct == total
+            expected = {(0, 0, 0): total} if args.order < 5 else {(0, 0, 0): 116, (1, 1, 0): 4}
+            assert ranks == expected

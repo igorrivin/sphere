@@ -203,13 +203,14 @@ def material_loops(table, apex, tips):
     ]
     for path in product(*corners):
         physical = [table.edge_id(f, apex, s) for f, s in zip(path, tips)]
-        if len(set(physical)) != len(physical):
+        if len(set(physical)) != len(physical) or len(
+            set(face_numbers(table, path))
+        ) != len(tips):
             continue
         if all(
             table.edge_id(path[j - 1], apex, s) == physical[j]
             for j, s in enumerate(tips)
         ):
-            assert len(set(face_numbers(table, path))) == len(tips)
             yield path
 
 

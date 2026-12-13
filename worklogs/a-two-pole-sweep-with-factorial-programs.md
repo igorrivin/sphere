@@ -45,3 +45,7 @@ An alternative only requires grouping the pivots. Suppose the original positions
 Even \(k=\lceil\exp(\log^*m)\rceil\) would suffice. Neither additional reading has been proved for this sweep.
 
 Regina's unmarked isomorphism signatures detect genuine loss already at four pivots. The 24 legal histories at \(N=224\) give 21 unmarked spheres. Eighteen have one history each and three have two. At three pivots the six histories give six distinct spheres. To reproduce these construction-specific counts, run the verifier with its --fibres option at sizes 4 and 3.
+
+## Ordered continuations
+
+The repeated-station version now has a [volume-preserving ordered inventory](retaining-the-order-of-arms-at-a-repeated-station.md). When the separating rays have degree four, exchanging their diagonals joins consecutive station markers into one material path. At 32 stations all 32 one-write continuations preserve that path, and their unmarked isomorphism signatures are pairwise distinct. The [annular clock repair](healing-a-polygon-clock-and-preserving-both-write-banks.md) separately retains the entire numerical cycle and five disjoint assignment paths through successive writes. A [two-triangle disk in a pole link](writing-on-a-clock-gap-with-coincident-poles.md) also makes a write possible when the two poles at a previously discarded gap coincide. The product bound in the original sweep counts its own legal histories. Applying it to any of these ordered versions requires control of their accessible targets over successive steps.

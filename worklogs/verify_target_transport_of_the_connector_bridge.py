@@ -34,15 +34,15 @@ def cap_round(tri, refs, sites, packet, positions, colours, fresh):
     return tri, c, h, base, len(tips)
 
 
-def fan_pentagon(tri, refs, head, length, h, a, w):
-    """Retriangulate the two cones on the head fan relative to all ten boundary faces."""
-    assert length > 3
-    cells = [head + length * bank + j for bank in (0, 1) for j in (0, 1, 2)]
-    source_v, target_v = 'source v', 'target v'
-    path = [target_v, 0, a, source_v]
+def refan_cap_prefix(tri, refs, head, length, h, path, w):
+    """Retriangulate both banks over a proper prefix with distinct parameter tips."""
+    steps = len(path) - 1
+    assert length > steps and len(set(path)) == len(path)
+    cells = [head + length * bank + j for bank in (0, 1) for j in range(steps)]
     boundary = [h, *path]
-    refs[h] = head + 3, 3  # a surviving cap triangle
-    rows = [(('pole', bank), path[j], path[j + 1], h) for bank in (0, 1) for j in (0, 1, 2)]
+    refs[h] = head + steps, 3
+    rows = [(('pole', bank), path[j], path[j + 1], h)
+            for bank in (0, 1) for j in range(steps)]
 
     outer = {}
     for cell, row in zip(cells, rows):
@@ -53,7 +53,7 @@ def fan_pentagon(tri, refs, head, length, h, a, w):
                 key = frozenset(row) - {row[f]}
                 assert key not in outer
                 outer[key] = row, f, other, tet.adjacentGluing(f)
-    assert len(outer) == 10
+    assert len(outer) == 2 * len(boundary)
     for cell in cells:
         tet = tri.tetrahedron(cell)
         for f in range(4):
@@ -64,12 +64,12 @@ def fan_pentagon(tri, refs, head, length, h, a, w):
     pending, wings = {}, {}
     for bank in (0, 1):
         pole = 'pole', bank
-        for j in range(5):
-            cell = cells[5 * bank + j]
-            row = pole, w, boundary[j], boundary[(j + 1) % 5]
+        for j in range(len(boundary)):
+            cell = cells[len(boundary) * bank + j]
+            row = pole, w, boundary[j], boundary[(j + 1) % len(boundary)]
             for f in range(4):
                 key = frozenset(row) - {row[f]}
-                for label in (source_v, target_v):
+                for label in path:
                     if key == {pole, w, label}:
                         wings[bank, label] = cell, f
                 if key in outer:
@@ -84,6 +84,14 @@ def fan_pentagon(tri, refs, head, length, h, a, w):
                 tri.tetrahedron(cell).join(f, tri.tetrahedron(other), original * correspondence)
     assert not outer and not pending and tri.isValid()
     refs[w] = cells[0], 1
+    return wings
+
+
+def fan_pentagon(tri, refs, head, length, h, a, w):
+    """Retriangulate the two cones on the head fan relative to all ten boundary faces."""
+    source_v, target_v = 'source v', 'target v'
+    path = [target_v, 0, a, source_v]
+    wings = refan_cap_prefix(tri, refs, head, length, h, path, w)
     return [[wings[bank, label] for label in (source_v, target_v)] for bank in (0, 1)]
 
 

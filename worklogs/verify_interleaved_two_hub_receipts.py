@@ -1,7 +1,7 @@
 """Write two interleaved station pairs on true edges and recognise the resulting sphere."""
 
 from collections import defaultdict
-from itertools import product
+from itertools import permutations, product
 
 from verify_common_direction_crossed_writes import auxiliary_face
 from verify_folding_an_embedded_bigon import fold_bigon
@@ -164,7 +164,8 @@ def first_pair(t, refs, a, b):
 
 
 def second_pair(t, refs, a, b, left_index, right_index):
-    c = -2
+    c = -100*t.size()-2
+    closing = c-1
     t = transverse_write(t, refs, V, U, a, b, c)
     table, rows = four_faces(t, refs, c, V, U)
     for w in (V, U):
@@ -187,9 +188,9 @@ def second_pair(t, refs, a, b, left_index, right_index):
     ids = [t.tetrahedron(i).triangle(f).index() for i, f in chart]
     polygon, = (p for p in material_loops(table, Q, tips)
                 if [t.tetrahedron(i).triangle(f).index() for i, f, _ in p] == ids)
-    cap_fan(t, refs, Q, tips, polygon, -3)
+    cap_fan(t, refs, Q, tips, polygon, closing)
     assert t.isSphere()
-    return t, refs
+    return t, refs, closing
 
 
 def check(k, i, j, h, l):
@@ -199,7 +200,7 @@ def check(k, i, j, h, l):
     stations = [10000+2*x for x in range(k)]
     t, refs = first_pair(t, refs, stations[i], stations[j])
     assert t.size() == 8*k+36
-    t, refs = second_pair(t, refs, stations[h], stations[l], h, l)
+    t, refs, _ = second_pair(t, refs, stations[h], stations[l], h, l)
     assert t.size() == 8*k+64
     physical = physical_names(t, refs)
     ring, = (e for e in t.edges() if
@@ -239,8 +240,63 @@ def check(k, i, j, h, l):
     return ring.degree()
 
 
+def renew_gu(t, refs, target, closing):
+    table = FaceTable(t, refs)
+    supports = ((G, U, target), (G, U, closing), (G, target, closing), (U, target, closing))
+    disk = []
+    for tri in supports:
+        (i, f, _), = table.lookup(tri)
+        disk.append(t.tetrahedron(i).triangle(f).index())
+    names = physical_names(t, refs)
+    fold_bigon(t, disk, names[G], names[U])
+    return refresh(t, refs)
+
+
+def matching_fibre():
+    # The source and target sets and first boundary pair are fixed for all six runs.
+    k = 10
+    boundary_pair = (0, 5)
+    source_slots = (6, 7, 8)
+    targets = (1, 2, 3)
+    signature = None
+    stations = [10000+2*x for x in range(k)]
+    for perm in permutations(targets):
+        t, refs = book(k)
+        t, refs = first_pair(t, refs, *[stations[x] for x in boundary_pair])
+        used = {0, 5}
+        pairs = [boundary_pair]
+        for h, l in zip(source_slots, perm):
+            t, refs, closing = second_pair(t, refs, stations[h], stations[l], h, l)
+            refs = renew_gu(t, refs, stations[l], closing)
+            pairs.append((h, l))
+            used.update((h, l))
+            table = FaceTable(t, refs)
+            rails = {}
+            for y in (U, V):
+                for pole in (Q, G):
+                    cells = defaultdict(set)
+                    for x in set(range(k))-used:
+                        gate = auxiliary_face(table, Q, G, y, stations[x])
+                        cells[table.edge_id(gate, pole, y)].add(x)
+                    rails[pole, y] = list(cells.values())
+            assert all(len(rails[x]) == 1 for x in ((G, U), (Q, V), (G, V)))
+            assert {frozenset(block) for block in rails[Q, U]} == {
+                frozenset(set(range(1, 5))-used), frozenset(set(range(6, 10))-used)}
+            roots = [t.tetrahedron(8*x).vertex(3).index() for x in range(k)]
+            ds = {frozenset(e.vertex(y).index() for y in (0, 1)) for e in t.edges()
+                  if e.degree() == 2}
+            assert all(frozenset((roots[a], roots[b])) in ds for a, b in pairs)
+        assert t.size() == 8*k+36+40*len(perm) and t.isSphere()
+        current = t.isoSig()
+        if signature is None:
+            signature = current
+        assert current == signature
+    print("Six permutations give the same unmarked isomorphism signature after renewal.")
+
+
 if __name__ == "__main__":
     for k, i, j, h, l in ((4, 1, 3, 0, 2), (6, 1, 5, 0, 2),
                            (8, 1, 5, 0, 3), (9, 3, 8, 1, 5)):
         print(f"{k} wings, crossing station pairs {(i, j), (h, l)}, "
               f"{8*k+64} tetrahedra, surviving Gv degree {check(k, i, j, h, l)}.")
+    matching_fibre()

@@ -77,6 +77,23 @@ def check_crossed_tube():
     return size
 
 
+def check_single_transverse_filling():
+    original, refs, outer = core_tube()
+    q, g, a, b = 0, 9, 10, 2
+    tube = crossed(original, refs, q, g, a, b)
+    bridge = tube.tetrahedron(tube.size() - 1).triangle(0).index()
+    tips, sides = old_return(FaceTable(tube, refs), g, q, a, b, bridge)
+    assert tips == [a, b] and len(sides) == 2
+    fill(tube, refs, g, tips, sides, -1)
+    assert tube.size() == 78 and tube.isValid() and tube.isOrientable()
+    assert sum(vertex.isIdeal() for vertex in tube.vertices()) == 1
+    assert tube.countBoundaryComponents() == 2
+    assert all(tube.tetrahedron(i).adjacentTetrahedron(f) is None for i, f, _ in outer)
+    assert tube.isTxI()
+    return tube.size()
+
+
 if __name__ == "__main__":
     print(f"The filled {check_crossed_tube()}-tetrahedron tube is a solid torus. "
           "The identity double with the old tube has first homology Z.")
+    print(f"One transverse filling gives a {check_single_transverse_filling()}-tetrahedron torus product.")

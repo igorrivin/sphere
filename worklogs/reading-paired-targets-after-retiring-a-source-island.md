@@ -39,3 +39,23 @@ Give the two end edges and middle edge fixed roles and mark the rooted numerical
 | \(0,13,1,11,2,9,3,12,4,15,5,8,6,10,7,14\) | 4220 | 3832 | 1 | 10 | 0 |
 
 The last row develops a cycle even though the left endpoints are processed in increasing order. Keeping ten triangles resolves it. Regina recognises the chronological sphere in all three rows. Bounding the repair cost on an asymptotically large set of distinct pairings is necessary to use the displayed inequality for superexponential growth.
+
+## Short repairs through the cap centres
+
+There is a second repair that depends on a graph distance, independently of the lengths of the individual equators. Assume that all the basal edges are in \(R\), as above. Each long centre \(H\) has two physical \(GH\) edges \(a_H,b_H\). At a slot of its equator, the two faces \(GHx\) share the same edge \(Hx\). Write \(g_s^+,g_s^-\) for their two \(Gx\) edges and put \(z_s=g_s^++g_s^-\) as a binary edge chain. The sum of the boundaries of these two faces is
+\[
+ a_H+b_H+z_s .
+\]
+Choose one reference slot \(s_H\) of each centre with both \(Gx\) edges in \(R\). The native test checks this reference hypothesis. If a second slot \(s\) also has its two \(Gx\) edges in \(R\), its four faces with the reference supply the cycle \(z_s+z_{s_H}\). Choosing slots whose cycles give independent classes in \(H_1(R)\) kills those classes at four triangles each. In the 16-target example in the table, a single such choice repairs the entire rank.
+
+Here is a complete version for slots with missing spokes. Make one graph vertex for each physical \(Gx\) edge outside \(R\), and identify every retained spoke with a single root for this computation. Each nonreference slot gives one graph edge with ends \(g_s^+,g_s^-\) and chain label \(z_s+z_{s_H}\). Parallel edges and loops are allowed. If the graph is just its root, its radius is zero.
+
+The graph is connected on the stated hypotheses. Its rooted closed walks give labels spanning \(H_1(R)\). To prove both assertions, first adjoin **all** side faces \(GHx\) to \(R\), obtaining \(R'\). All physical edges are then present. An omitted tetrahedron \(GHxy\) has just two faces through which the complement of \(R'\) can continue, namely \(Gxy\) and \(Hxy\). Both use the same true basal edge \(xy\). Around each \(xy\) the tetrahedra form a cyclic list, which contains at least one structural tetrahedron because \(xy\) belongs to the structural closure. Every component left in this list is an interval. In the barycentric dual description the complement therefore retracts to a disjoint union of paths. Alexander duality gives \(H_1(R')=0\).
+
+For the relative chain calculation, first attach one reference \(Hx\) edge per centre. Each attaches the new vertex \(H\) at one point. Adjoin its two reference faces. The first eliminates \(a_H\) and the second eliminates \(b_H\), using the retained reference spokes and the reference \(Hx\) edge. For every other slot eliminate its \(Hx\) edge with one of the two faces. Adding the other face imposes the comparison \(z_s+z_{s_H}\). Equivalently the residual presentation adds one generator per missing \(Gx\) spoke and these comparison columns, expressed using edge chains with endpoints in \(R\). In each column, the missing coordinates are exactly the incidence column of the corresponding graph edge with the root row removed. A component missing the root would leave a nonzero generator after quotienting by \(H_1(R)\), contradicting \(H_1(R')=0\). Combinations that cancel all missing coordinates are precisely the graph cycles, and their projected labels must kill all of \(H_1(R)\).
+
+For a quantitative bound choose a shortest-path tree from the root. Let \(D\) be its depth and \(r=\dim H_1(R)\). A fundamental closed walk uses at most \(2D+1\) edges, including its paths to the root. Select \(r\) walks giving a basis and keep the two slot faces and their two reference faces for every used edge. Every selected walk is rooted, so these relations leave no extra homology on its newly used spokes. This gives a zero-rank repair of size
+\[
+ t\le 4r(2D+1).
+\]
+The verifier selects independent walks in order of their length bound and checks the rank on the actual triangles. Only the depths of the selected walks need be charged. For 24 targets in order \(0,13,1,21,2,17,3,15,4,23,5,19,6,12,7,14,8,16,9,18,10,20,11,22\), the retained rank is two. The individual four-face comparisons remove one class. The rooted walks give a full repair with 16 triangles. A stock of \(\exp(\Omega(n\log n))\) distinct pairings with \(r(1+D)=o(n\log n)\) would give a superexponential sphere lower bound. The finite computations do not establish this asymptotic estimate.

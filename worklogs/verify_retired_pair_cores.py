@@ -1,11 +1,11 @@
 """Check a sphere carrying a pairing, its retained cells, and repairs by cap disks."""
 
 import argparse
-from collections import defaultdict
+from collections import defaultdict, deque
 from itertools import count
 
 from verify_cap_shore_region_cost import Components
-from verify_connector_support_homology import chain_data, triangle_data
+from verify_connector_support_homology import add_column, chain_data, triangle_data
 from verify_double_folded_sensor_returns import fold, matching_bigon
 from verify_private_bridge_tree_fillings import edges_between, physical_face
 from verify_target_pillow_receiver_duals import G, Q, U, V
@@ -127,6 +127,68 @@ def build(order):
     return tri, table, set(tails), visits
 
 
+def crosscut_repairs(tri, table, tails, present, basis):
+    # A cap slot has two side faces with the same physical h-x edge.
+    slots = defaultdict(list)
+    for f in tri.triangles():
+        names = {table.names[f.vertex(k).index()]: k for k in range(3)}
+        centres = tails.intersection(names)
+        if G not in names or not centres:
+            continue
+        h, = centres
+        g, c = names[G], names[h]
+        radial = f.edge(g).index()
+        slots[h, radial].append((f.index(), f.edge(c).index(), f.edge(3-g-c).index()))
+    references = {}
+    for (h, _), ((f, x, a), (g, y, b)) in slots.items():
+        assert a != b
+        if x in present and y in present:
+            references.setdefault(h, (f, g, (1 << x) ^ (1 << y)))
+    assert set(references) == tails
+    root = -1
+    graph, comparisons = defaultdict(list), []
+    for (h, _), ((f, x, _), (g, y, _)) in slots.items():
+        u, v, ref = references[h]
+        if f == u and g == v:
+            continue
+        left = root if x in present else x
+        right = root if y in present else y
+        vector = ref ^ (1 << x) ^ (1 << y)
+        index = len(comparisons)
+        graph[left].append((right, index))
+        graph[right].append((left, index))
+        comparisons.append((left, right, vector, (u, v, f, g)))
+
+    single_basis, single = basis.copy(), set()
+    for left, right, vector, faces in comparisons:
+        if left == right == root and add_column(single_basis, vector):
+            single.update(faces)
+
+    parent, distance, potential = {}, {root: 0}, {root: 0}
+    queue = deque([root])
+    while queue:
+        node = queue.popleft()
+        for other, idx in graph[node]:
+            if other in distance:
+                continue
+            parent[other] = node, idx
+            distance[other] = distance[node] + 1
+            potential[other] = potential[node] ^ comparisons[idx][2]
+            queue.append(other)
+    assert graph.keys() <= distance.keys()
+    candidates = sorted(comparisons, key=lambda c: distance[c[0]] + distance[c[1]])
+    chosen = set()
+    for left, right, vector, faces in candidates:
+        if not add_column(basis, potential[left] ^ potential[right] ^ vector):
+            continue
+        chosen.update(faces)
+        for node in (left, right):
+            while node != root:
+                node, idx = parent[node]
+                chosen.update(comparisons[idx][3])
+    return single, chosen
+
+
 def core_test(tri, table, tails, n):
     structural, owner, equators, banks = set(), {}, defaultdict(set), {}
     for t in tri.tetrahedra():
@@ -142,7 +204,7 @@ def core_test(tri, table, tails, n):
     assert len(structural) == 236*n + 56
     faces = {tri.tetrahedron(t).triangle(j).index() for t in structural for j in range(4)}
     edges, boundaries = triangle_data(tri)
-    present, _, rank = chain_data(tri, faces, edges, boundaries)
+    present, basis, rank = chain_data(tri, faces, edges, boundaries)
     # Every basal edge of a discarded cone is a physical edge of the core.
     for t, h in owner.items():
         tet = tri.tetrahedron(t)
@@ -168,7 +230,13 @@ def core_test(tri, table, tails, n):
         if not forest.merge(a, b):
             repair.update(equators[h])
     repaired_rank = chain_data(tri, faces | repair, edges, boundaries)[-1]
-    return len(structural), rank, len(repair), repaired_rank
+    crosscuts, pooled = crosscut_repairs(tri, table, tails, present, basis)
+    after_cuts = chain_data(tri, faces | crosscuts, edges, boundaries)[-1]
+    assert len(crosscuts) <= 4*(rank-after_cuts)
+    pooled_rank = chain_data(tri, faces | pooled, edges, boundaries)[-1]
+    assert pooled_rank == 0
+    return ((len(structural), rank, len(repair), repaired_rank),
+            (len(crosscuts), after_cuts), (len(pooled), pooled_rank))
 
 
 if __name__ == '__main__':
@@ -178,8 +246,10 @@ if __name__ == '__main__':
     args = parser.parse_args()
     tri, table, tails, visits = build(args.order)
     print('Chronological size, visits and long centres:', tri.size(), visits, len(tails))
-    print('Core size, initial rank, repair triangles, final rank:',
-          *core_test(tri, table, tails, len(args.order)))
+    disks, cuts, pooled = core_test(tri, table, tails, len(args.order))
+    print('Core size, initial rank, repair triangles, final rank:', *disks)
+    print('Crosscut triangles, final rank:', *cuts)
+    print('Crosscut triangles using shared missing spokes, final rank:', *pooled)
     if args.recognise:
         tri.simplify()
         assert tri.isSphere()

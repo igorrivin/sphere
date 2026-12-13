@@ -2,7 +2,7 @@
 
 import argparse
 from collections import defaultdict
-from itertools import combinations
+from itertools import combinations, permutations
 from math import comb
 
 from verify_cyclic_fresh_spare_chambers import cyclic_cover, prepare_base
@@ -250,11 +250,75 @@ def verify_counts(d):
     print(f'{d} sheets, rooted counts by number of joins: {counts}')
 
 
+def check_meridian_circles(tri, base_data, tau):
+    """Each true branch edge carries the meridian of exactly its cyclic list of sheets."""
+    base = base_data[0]
+    n = base.size()
+    cell, face, (O, x, _) = branch_flag(base_data)
+    for cycle in cycles(tau):
+        tetrahedron = tri.tetrahedron(n*cycle[0]+cell)
+        axis = tetrahedron.edge(O, x)
+        # A small meridian at an interior point crosses one arc per tetrahedral sector.
+        sectors = [em.simplex().index() // n for em in axis.embeddings()]
+        expected = [s for s in cycle for _ in range(2)]
+        require(len(sectors) == len(expected), 'Exactly two meridian sectors per sheet')
+        require(any(sectors == word[i:]+word[:i] for word in (expected, expected[::-1])
+                    for i in range(len(word))), 'Meridian follows the cyclic sheet order')
+        for s in cycle:
+            flag = tri.tetrahedron(n*s+cell)
+            require(flag.edge(O, x).index() == axis.index(), 'Physical branch edge of the P face')
+            require(len({flag.triangle(face).edge(j).index() for j in range(3)}) == 3,
+                    'The triangle boundary uses its branch edge precisely once')
+
+
+def verify_guarded(d=8, order=(0, 6, 2, 4)):
+    """Peel a previously untouched even target using its two original adjacent branch slots."""
+    require(d >= 4 and d % 2 == 0 and sorted(order) == list(range(0, d, 2)),
+            'The order must list every even sheet exactly once')
+    base_data = prepare_base()
+    base, branch = base_data[:2]
+    tri = cyclic_cover(base, branch, d)
+    tau = [(i+1) % d for i in range(d)]
+    receipts = []
+    check_meridian_circles(tri, base_data, tau)
+    for a, b in zip(order, order[1:]):
+        left, right = (b-1) % d, b
+        require((tau[left], tau[right]) == (b, (b+1) % d), 'Both original seams survive')
+        after, faces, choices = check_native_choices(tri, base_data, tau, receipts, a, b)
+        require(tuple(sorted((left, right))) in choices, 'The two original gates straddle the job')
+        strip_reflection(after, [(faces[left], faces[right])])
+        tau[left], tau[right] = tau[right], tau[left]
+        receipts.append((a, b))
+        tri = after
+        require(tau[b] == b, 'The isolated target has its own two-sector meridian')
+        verify_readout(tri, base_data, tau, receipts)
+        check_meridian_circles(tri, base_data, tau)
+    # The fixed odd identities can be retained: relabel only the isolated even sheets
+    # by their ranks along the receipt path. Every order then gives the same table.
+    def ordered_data(sequence):
+        branch_order = [(s+1) % d for s in range(d)]
+        for b in sequence[1:]:
+            left = (b-1) % d
+            branch_order[left], branch_order[b] = branch_order[b], branch_order[left]
+        names = list(range(d))
+        for old, new in zip(sequence, order):
+            names[old] = new
+        return (sorted((names[s], names[t]) for s, t in enumerate(branch_order)),
+                [(names[a], names[b]) for a, b in zip(sequence, sequence[1:])])
+    reference = ordered_data(order)
+    for rest in permutations(order[1:]):
+        require(ordered_data((order[0], *rest)) == reference, 'All fixed-start schedules coalesce')
+    print(f'Guarded order {order}, {len(cycles(tau))} disjoint meridian circles, {tri.size()} tetrahedra')
+
+
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--recognise', action='store_true')
+    parser.add_argument('--guarded', action='store_true', help='Also verify the original-slot guarded schedule')
     args = parser.parse_args()
     for degree in range(1, 7):
         verify_counts(degree)
     run([(0, 2), (2, 1)], 3, recognise=args.recognise)
     run([(0, 3), (1, 4), (3, 1), (4, 2)], 5)
+    if args.guarded:
+        verify_guarded()

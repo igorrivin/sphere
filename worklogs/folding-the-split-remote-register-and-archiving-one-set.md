@@ -31,3 +31,13 @@ python worklogs/verify_folding_remote_registers.py --count 9 --order 2 6 4 0 7 -
 ```
 
 The last run produces 3,176 tetrahedra. It retains the first three high cap marks on their own common edge, distinct from the current working edge. A superexponential deduction needs an unbounded number of simultaneously recoverable independent sets, or a way to recover the individual high-to-low associations.
+
+### Two separately readable crossing pairs
+
+A second way to archive selected highs works with the short interval around a single high cap. At a spent high the two $PGh$ occurrences straddle its cap. Subdivide the two guard faces stellarly, creating distinct private guard vertices $x,y$, and open a degree-two pillow across their $PGx,PGy$ faces. One daughter is a private $PG$ edge of degree 27 in the verified charts. The other daughter carries the remaining working directions. The subdivisions and pillow add ten tetrahedra. The edge from either guard to $h$ can carry a common mark.
+
+For each of two chosen highs, the private daughter and the live edge now bound a two-face disk via one private guard. The faces share the same true edges from that guard to $P$ and $G$. The disks have distinct interior vertices and meet along the live edge. Their union is a four-face disk bounded by the two private daughters. Fold it for twelve further tetrahedra. The two chosen high caps now lie on one common private edge. The guard omitted from each comparison disk still lies in the link of that edge, with its marked edge to its numerical high. Thus a distinct pair archive costs 32 tetrahedra on top of the two folded data jobs.
+
+The [pair decoder and native certificate](verify_pairing_parked_caps.py) uses eight numerical highs. It archives $\{2,6\}$, then writes and archives $\{0,4\}$. Their endpoints alternate on the untouched numerical high path. In the final sphere there are two distinct marked true archive edges. For each edge, intersect its cyclic link with the set of all marked private guard vertices; the result is exactly its two guards. Follow each marked guard edge to the numerical high. The two recovered pairs thus require no pairing tags on their four endpoints. The verifier checks the decoded pairs after each additional job, the exact volume 2,794 tetrahedra, and sphere recognition with `--recognise`.
+
+After the first archive one working pole still supports all six unspent highs and all six unspent lows. After the second, the same prescribed next gap supports all four remaining lows and one of the four remaining highs. The certificate supplies two recoverable crossing pairs; it gives no uniform branching estimate for a growing number of pair archives.

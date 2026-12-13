@@ -28,8 +28,10 @@ def restore_words(primitive, weights, *, cutoff):
     return reassemble(h, weights, cutoff=cutoff)
 
 
-def run(one_vertex, unrestricted):
+def run(one_vertex, unrestricted, *, added_profiles=None):
     floors, profiles, coarse = enriched_library(LAST_LINEAR_SIZE)
+    for profile, flags in (added_profiles or {}).items():
+        profiles[profile] = profiles.get(profile, 0) + flags
     weights = COLLAR.copy()
     for arity, library in enumerate((UNARY, BINARY, TERNARY), start=1):
         weights.update({(k, arity): fraction for k, fraction in library.items()})

@@ -8,10 +8,14 @@ from verify_pairing_loops_on_the_gu_rim import build_registered_sphere
 from verify_private_bridge_tree_fillings import FaceTable, edges_between
 
 
-def head_register(permutation, collapse_target_faces=True):
+def head_register(permutation, collapse_target_faces=True, *, excursion_rows=None, native=None):
     n = len(permutation)
     assert sorted(permutation) == list(range(n)) and n
-    tri, refs, sites, deposited, lengths = build_registered_sphere(permutation, range(n), False)
+    if excursion_rows is not None and len(excursion_rows) != n:
+        raise ValueError("supply one set of excursion indices per cap")
+    if native is None:
+        native = build_registered_sphere(permutation, range(n), False)
+    tri, refs, sites, deposited, lengths = native
     table = FaceTable(tri, refs)
 
     def vertex(name):
@@ -26,8 +30,22 @@ def head_register(permutation, collapse_target_faces=True):
         first = tri.tetrahedron(base)
         excluded.add(first.vertex(3).index())
         # The first three cap tets have tips v-q, q-A, A-v, in that order.
-        head_faces.append([(tri.tetrahedron(base + j).vertex(1).index(),
-                            tri.tetrahedron(base + j).edge(1, 2).index()) for j in range(3)])
+        slots = list(range(3))
+        if excursion_rows is not None:
+            count, remainder = divmod(length - 3, 4)
+            assert remainder == 0
+            selected = set(excursion_rows[i])
+            if not selected <= set(range(count)):
+                raise ValueError(f"excursion index out of range in cap {i}")
+            for visit in sorted(selected):
+                slots.extend(range(3 + 4 * visit, 7 + 4 * visit))
+        polygon = []
+        for j in slots:
+            cell = tri.tetrahedron(base + j)
+            polygon.append((cell.vertex(1).index(), cell.edge(1, 2).index()))
+        for j, slot in enumerate(slots):
+            assert tri.tetrahedron(base + slot).vertex(2).index() == polygon[(j + 1) % len(slots)][0]
+        head_faces.append(polygon)
         target = sites[2 * n + permutation[i]]
         source = sites[2 * i]
         [(t, f, _)] = table.lookup((0, source, target))
@@ -49,7 +67,6 @@ def head_register(permutation, collapse_target_faces=True):
         if not collapse_target_faces or face.index() not in target_faces:
             original.append(sides)
     assert all(len(edge_use[e]) == 1 and edge_use[e][0] in target_faces for e in removed_edges)
-    original.extend(head_faces)
 
     [axis] = edges_between(tri, table, 1, 4)
     u = vertex(4)
@@ -83,6 +100,18 @@ def head_register(permutation, collapse_target_faces=True):
         endpoints['half', edge, b] = (mid, b)
     faces = []
     free_vertex = tri.countVertices() + len(rim)
+    for cap, polygon in enumerate(head_faces):
+        if len(polygon) == 3:
+            original.append(polygon)
+            continue
+        centre = free_vertex
+        free_vertex += 1
+        for j, (a, edge) in enumerate(polygon):
+            nxt = (j + 1) % len(polygon)
+            b = polygon[nxt][0]
+            spoke, other = ('cap', cap, j), ('cap', cap, nxt)
+            endpoints[spoke] = (centre, a)
+            original.append([(centre, spoke), (a, edge), (b, other)])
     for face_id, sides in enumerate(original):
         if not any(e in midpoint_for for _, e in sides):
             faces.append(sides)

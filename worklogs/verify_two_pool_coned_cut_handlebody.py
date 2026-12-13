@@ -19,17 +19,25 @@ def join2(surface, left, right, names):
     surface.triangle(i).join(f, surface.triangle(j), R.Perm3(*perm))
 
 
-def build(order, *, compression_data=False, material_roles=False):
+def build(order, *, compression_data=False, material_roles=False, colours=None):
     g = len(order)
-    sites = range(2 * g + 1)
-    u = cycle(sites, list(range(g + 1)))
-    a = cycle(sites, [0] + [g + j for j in order])
+    if colours is None:
+        colours = (0,) * g
+    colour_count = len(set(colours))
+    assert len(colours) == g and set(colours) == set(range(colour_count))
+    roots = [-c for c in range(colour_count)]
+    sites = list(range(2*g+1)) + roots[1:]
+    u = {z: z for z in sites}
+    for c in range(colour_count):
+        members = [-c] + [i for i, col in enumerate(colours, 1) if col == c]
+        u.update(zip(members, members[1:] + members[:1]))
+    a = cycle(sites, roots + [g + j for j in order])
     r = matching(sites, [(j, g + j) for j in range(1, g + 1)])
     t = compose(inverse(u), a)
     p = compose(inverse(a), r)
     moves = {"BW": p, "WF": inverse(t), "BF": {z: z for z in sites}}
     ends = {"BW": ("B", "W"), "WF": ("W", "F"), "BF": ("B", "F")}
-    marked = ({("BW", z) for z in sites if z} |
+    marked = ({("BW", z) for z in sites if z > 0} |
               {("WF", g + j) for j in range(1, g + 1)} |
               {("BF", j) for j in range(1, g + 1)})
     mid = {e: f"{e[0]}{e[1]}" for e in marked}
@@ -147,9 +155,9 @@ def build(order, *, compression_data=False, material_roles=False):
         if label in signatures:
             assert signatures[label] == record
         signatures[label] = record
-    assert len(pf) == len(pw) == 1
-    assert set(signatures) == set(range(g + 1))
-    assert len(set(signatures.values())) == g + 1
+    assert len(pf) == 1 and len(pw) == colour_count
+    assert set(signatures) == set(roots) | set(range(1, g+1))
+    assert len(set(signatures.values())) == g+colour_count
     if not compression_data:
         return ball, signatures
     # Each entry is an old tetrahedron occurrence. Native edits can
@@ -200,7 +208,7 @@ def build(order, *, compression_data=False, material_roles=False):
         else:
             (sign, label), shore = cap_context[tet_id]
             kind = f"cap{shore}"
-        site_type = "root" if label == 0 else "x" if label <= g else "y"
+        site_type = "root" if label <= 0 else "x" if label <= g else "y"
         corner_types = tuple(vertex.rstrip("0123456789") for vertex in labels) + ("P",)
         roles.append((kind, sign, site_type, corner_types))
     return ball, signatures, data, roles
@@ -209,10 +217,17 @@ def build(order, *, compression_data=False, material_roles=False):
 def attach_primitive_handle(t, record):
     """Thicken a five-face annulus, then glue a triangular prism 2-handle."""
     face_occurrences, representatives = record[:2]
+    cap = [("B", "F", "M")]
+    refs = attach_polygon_handle(t, face_occurrences, representatives, cap)
+    return {sign: ref for (_, sign), ref in refs.items()}
+
+
+def attach_polygon_handle(t, face_occurrences, representatives, cap_triangles):
+    """Open the specified cone faces, thicken the rim, and cap by a polygon prism."""
     true_names = {t.tetrahedron(i).vertex(j).index(): name
                   for name, (i, j) in representatives.items()}
-    assert len(true_names) == 5
-    rim = {"B", "F", "M"}
+    assert len(true_names) == len(representatives)
+    rim = set().union(*map(set, cap_triangles))
     opened = []
     rim_edges = {}
     for i, f in face_occurrences:
@@ -230,7 +245,7 @@ def attach_primitive_handle(t, record):
                         rim_edges[key] = edges[key]
         other = {name: perm[j] for name, j in corners.items()}
         opened.append((((i, f, corners), (neighbour, perm[f], other)), edges))
-    assert len({t.tetrahedron(i).triangle(f).index() for i, f in face_occurrences}) == 5
+    assert len({t.tetrahedron(i).triangle(f).index() for i, f in face_occurrences}) == len(face_occurrences)
     for i, f in face_occurrences:
         t.tetrahedron(i).unjoin(f)
     sides = defaultdict(set)
@@ -239,11 +254,11 @@ def attach_primitive_handle(t, record):
             verts = {t.tetrahedron(i).vertex(corners[z]).index() for z in corners if z in rim}
             for v in verts:
                 sides[v].update(verts)
-    assert len(sides) == 6
+    assert len(sides) == 2 * len(rim)
     component = {min(sides)}
     while component != (bigger := set.union(*(sides[v] for v in component))):
         component = bigger
-    assert len(component) == 3
+    assert len(component) == len(rim)
     bank_sign = {v: '+' if v in component else '-' for v in sides}
     attachments = {}
     pieces = []
@@ -256,7 +271,11 @@ def attach_primitive_handle(t, record):
             positions = {(z, sign if z in rim else ''): j for z, j in corners.items()}
             attachments[k, sign] = (i, f, positions)
     cap = len(pieces)
-    pieces.append((cap, sorted(rim), rim_edges))
+    for j, corners in enumerate(cap_triangles):
+        for a, b in ((0, 1), (1, 2), (2, 0)):
+            pair = frozenset((corners[a], corners[b]))
+            rim_edges.setdefault(pair, ("cap diagonal", pair))
+        pieces.append((cap + j, sorted(corners), rim_edges))
     glue = defaultdict(list)
     cap_refs = {}
     for k, labels, edges in pieces:
@@ -272,8 +291,8 @@ def attach_primitive_handle(t, record):
                 signs = {sign for _, sign in ports if sign}
                 if len(signs) == 1 and len(names3) == 3:
                     sign, = signs
-                    if k == cap:
-                        cap_refs[sign] = (tet.index(), f, ports)
+                    if k >= cap:
+                        cap_refs[k - cap, sign] = (tet.index(), f, ports)
                     else:
                         old_i, old_f, old_ports = attachments[k, sign]
                         perm = [None] * 4
@@ -292,7 +311,7 @@ def attach_primitive_handle(t, record):
             perm[n] = right[tok]
         perm[f] = h
         t.tetrahedron(i).join(f, t.tetrahedron(j), R.Perm4(*perm))
-    assert len(cap_refs) == 2
+    assert len(cap_refs) == 2 * len(cap_triangles)
     assert t.isValid() and t.isOrientable() and t.countBoundaryComponents() == 1
     return cap_refs
 

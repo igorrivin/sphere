@@ -125,7 +125,11 @@ def prepare(t, signatures):
     g = len(signatures)-1
     assert g >= 1 and set(signatures) == set(range(g+1))
     base = t.tetrahedron(0)
-    wfp_ids = [base.vertex(j).index() for j in (1, 2, 3)]
+    f_id, p_id = (base.vertex(j).index() for j in (2, 3))
+    root_face = t.triangle(signatures[0][0])
+    w_id = unique(v.index() for v in (root_face.vertex(j) for j in range(3))
+                  if v.index() not in (f_id, p_id))
+    wfp_ids = [w_id, f_id, p_id]
     hubs = {}
     sources = {}
     for z, (face_idx, wf_idx) in signatures.items():

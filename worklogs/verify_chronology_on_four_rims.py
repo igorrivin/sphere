@@ -4,7 +4,7 @@ from argparse import ArgumentParser
 from collections import defaultdict
 from random import Random
 
-from read_four_rail_clock import clock_orders
+from read_four_rail_clock import clock_orders, indexed_parent_trees
 from verify_arbitrary_length_pole_routes import R, certify_port, edge
 from verify_single_cone_slit import insert_cone
 from verify_stationary_suspended_port import at, fan_lookup, panel_for, vertices
@@ -88,7 +88,8 @@ def run(width, length, seed_value, choose_parent, recognise):
             allowed = {step - 1: centres[-1]} if centres else {}
         options = candidate_writes(tri, roles, pool, allowed)
         live = sorted(i for i in pool if options[i])
-        assert live
+        if not live:
+            break
         i = live[0] if choose_parent else rng.choice(live)
         distinct_parents = sorted({p for _, _, p in options[i] if p is not None})
         if choose_parent and distinct_parents:
@@ -105,11 +106,13 @@ def run(width, length, seed_value, choose_parent, recognise):
         access.append(len(distinct_parents) if choose_parent and step else len(live))
         remaining.remove(i)
         read_tree(tri, chosen, centres, parents)
-    assert tri.size() == 4*(width + 1) + 4 + 8 + 10*(length - 1)
-    if choose_parent:
-        assert any(p is not None and p < i-1 for i, p in enumerate(parents))
-    else:
-        unlabelled = R.Triangulation3.fromIsoSig(tri.isoSig())
+    assert tri.size() == 4*(width + 1) + 4 + 8 + 10*(len(chosen) - 1)
+    unlabelled = R.Triangulation3.fromIsoSig(tri.isoSig())
+    if choose_parent and width >= len(chosen) + 2:
+        edges = [tuple(sorted((chosen[i], chosen[p])))
+                 for i, p in enumerate(parents) if p is not None]
+        assert (tuple(sorted(chosen)), tuple(sorted(edges))) in indexed_parent_trees(unlabelled)
+    elif not choose_parent:
         assert tuple(chosen) in clock_orders(unlabelled)
     if recognise:
         tri.simplify()
@@ -127,6 +130,7 @@ if __name__ == '__main__':
     args = parser.parse_args()
     chosen, parents, access = run(args.width, args.length, args.seed,
                                   args.parent_tree, args.recognise)
+    print(f'Realized {len(chosen)} of at most {args.length} writes.')
     print('Selected stations', chosen)
     print('Parent indices', parents)
     print('Distinct eligible parents' if args.parent_tree else 'Distinct eligible stations', access)

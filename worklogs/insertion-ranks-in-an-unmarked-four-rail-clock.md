@@ -38,7 +38,7 @@ For the growth criterion one may also use an earlier centre in the role of $D$ w
 
 ## A summable prefix code permits arbitrarily old parents
 
-There is another way to relax chronology while keeping the exact size $18t+14$. Keep $D$ fixed, and in the fifth face use **any** earlier centre accessible to the new target. Each noninitial centre now sees exactly one earlier centre, its chosen parent. The graph on the centres is a tree. Each centre has its own numerical neighbour, so the final tree is indexed by its stations even if the order of its construction is forgotten. This immediately counts distinct indexed parent trees when the target order is prescribed.
+There is another way to relax chronology while keeping the exact size $18t+14$. Keep $D$ fixed, and in the fifth face use **any** earlier centre accessible to the new target. Each noninitial centre now sees exactly one earlier centre, its chosen parent. The graph on the centres is a tree. Each centre has its own numerical neighbour, so the final tree is indexed by its stations even if the order of its construction is forgotten. For $m\ge t+2$ the five fixed vertices are still the five highest-degree vertices in the simple graph. A centre can acquire at most $t-1$ earlier or later centre neighbours and has exactly five other neighbours, giving degree at most $t+4$. Both $V$ of degree $m+3$ and $D$ of degree $t+6$ exceed this cutoff, while $X,H,U$ still rank strictly above both. Thus at most four indexed trees arise from one unmarked sphere, allowing two possibilities for $V$ and two orientations of the numerical path. For a prescribed birth order of the stations, an indexed tree then gives every parent. Two reserved numerical stations suffice for this bound even when all the others are used.
 
 For free insertion ranks one can account for the extra order information at its actual cost. Fix a positive sequence $w(d)$ on the positive integers with sum one. At a history of length $j\ge1$, let $g_{j,d}$ count the different gaps reachable by using the centre born at time $j+1-d$ as parent. Fix one valid chart for each permitted gap-parent pair. Define
 $$
@@ -48,10 +48,10 @@ Choose a gap-parent pair with probability $w(d)/A_j$. The initial write has one 
 $$
  \log S_{18t+14}\ \ge\
  \sum_{j=1}^{t-1}\mathbb E[\log A_j] -
- \log\!\bigl(2t[4(18t+14)]^5\bigr).
+ \log(4t).
 $$
 
-To prove this, give a history weight $\prod_j w(d_j)$. An unmarked output has at most $2t(4N)^5$ choices of the five original vertex roles, numerical orientation and root centre. With these fixed, recover the tree and orient it from its root. Put a positive integer on each oriented edge, the birth time of the child minus that of its parent. This vector recovers all birth times by sums along root paths from time one. The chronological station list then gives each insertion rank, and the rooted tree gives the parents. Thus two histories of the deterministic chart rule mapping to the same marked output have different vectors. The total product weight of *all* vectors on its $t-1$ edges is one, including those that do not give valid time orders. This bounds the total history weight by $2t(4N)^5 S_N$. On the other hand the choice probabilities give its exact value as $\mathbb E[\prod_j A_j]$. Taking logarithms and applying Jensen's inequality proves the claim.
+To prove this, give a history weight $\prod_j w(d_j)$. An unmarked output has at most $4t$ choices of the indexed tree and root centre. With these fixed, recover the tree and orient it from its root. Put a positive integer on each oriented edge, the birth time of the child minus that of its parent. This vector recovers all birth times by sums along root paths from time one. The chronological station list then gives each insertion rank, and the rooted tree gives the parents. Thus two histories of the deterministic chart rule mapping to the same marked output have different vectors. The total product weight of *all* vectors on its $t-1$ edges is one, including those that do not give valid time orders. This bounds the total history weight by $4t S_N$. On the other hand the choice probabilities give its exact value as $\mathbb E[\prod_j A_j]$. Taking logarithms and applying Jensen's inequality proves the claim.
 
 One explicit choice with a long tail is
 $$

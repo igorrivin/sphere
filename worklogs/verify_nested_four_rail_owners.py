@@ -48,8 +48,18 @@ def write(tri, port):
     return center, (port[-1], peer)
 
 
-def insert_targets(tri, marker_face, width):
-    host_seam = reorder(marker_face, (0, 2, 1))
+def insert_targets(tri, port, width, coupled=False):
+    if coupled:
+        n = max(width + 1, 3)
+        donor = polygon_stock(n)
+        x, u, d, h = [at(donor, f) for f in ((0, 0), (0, 2), (0, 3), (3*n, 0))]
+        faces = table(donor)
+        def lookup(ids):
+            face, = faces[frozenset(ids)]
+            return oriented(face, ids)
+        off = splice(tri, port[1:3], donor, [lookup((x, h, d)), lookup((x, d, u))])
+        return [(off + j, 1, [0, 2, 3]) for j in range(1, n)]
+    host_seam = reorder(port[2], (0, 2, 1))
     if width:
         donor = polygon_stock(width + 1)
         ids = [at(donor, f) for f in ((0, 0), (0, 2), (0, 3))]
@@ -67,7 +77,7 @@ def insert_targets(tri, marker_face, width):
     return [(off + k, f, cs) for k, f, cs in targets]
 
 
-def prepare(count, width):
+def prepare(count, width, coupled=False):
     tri, roles, _ = seed(4)
     owners = [roles[3]]
     tail = (2, 1, [0, 2, 3])
@@ -82,7 +92,7 @@ def prepare(count, width):
                 ports = charts(work, roles, daughter, new_owners)
                 actual = owner_faces(work, ports)
                 if all(len(actual[j]) >= 2 for j in range(1, idx)) and actual[idx] and actual[0]:
-                    mid = next(p[2] for j, p in ports if j == idx)
+                    marker = next(p for j, p in ports if j == idx)
                     break
             else:
                 continue
@@ -90,11 +100,12 @@ def prepare(count, width):
         else:
             raise AssertionError('The long shore must retain all the registered wings')
         tri, owners = work, new_owners
-        targets = insert_targets(tri, mid, width if idx == count else 0)
+        targets = insert_targets(tri, marker, width if idx == count else 0, coupled)
         tail = targets[0]
         active = owner_faces(tri, charts(tri, roles, tail, owners))
         assert all(len(active[j]) == 2 for j in range(1, idx + 1))
-    assert tri.size() == 20 + 10*count - 2 + 4*(width + 1)
+    intermediate_donor = 12 if coupled else 2
+    assert tri.size() == 20 + 8*count + intermediate_donor*(count - 1) + 4*(width + 1)
     return tri, roles, owners, targets
 
 

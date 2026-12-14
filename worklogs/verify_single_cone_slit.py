@@ -5,7 +5,7 @@ from collections import defaultdict
 from verify_arbitrary_length_pole_routes import R, lift_banks
 
 
-def insert_cone(tri, polygon, flags):
+def insert_cone(tri, polygon, flags, *, check_closed=True):
     banks = lift_banks(tri, flags)
     adjacency = defaultdict(list)
     for i, face in enumerate(polygon):
@@ -33,5 +33,7 @@ def insert_cone(tri, polygon, flags):
         for bank in (0, 1):
             tri.tetrahedron(start + 2*i + bank).join(p+1,
                 tri.tetrahedron(start + 2*j + bank), perm)
-    assert tri.isValid() and tri.isClosed() and tri.isOrientable() and tri.isConnected()
+    assert tri.isValid() and tri.isOrientable() and tri.isConnected()
+    if check_closed:
+        assert tri.isClosed()
     return start, 0

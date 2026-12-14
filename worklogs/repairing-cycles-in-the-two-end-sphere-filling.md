@@ -16,6 +16,26 @@ Choose a spanning tree in each component of $G$. For each edge $i$ outside the t
 
 The new right map differs from the old one by a permutation supported on at most $2d$ destination holes. In particular it suffices to postcompose one of the two given planar maps by a sparse rearrangement. The meridian choices of the forest theorem then close the result to $S^3$.
 
+## Actual sphere family with quasi-linear size
+
+Apply this to the [paired residual products](a-cheap-theta-cut-system-on-factorial-residual-products.md), indexed by $\rho\in S_g$. Their triangulated product and common theta chart have size $O(g)$. Use the same contour map on both copies, rooted at the common guard. Both planar products have size $O(g)$ by cutting along the indicated stars. Let $\sigma_\rho$ be the resulting common permutation on the $g$ data holes, with the cyclic directions chosen to give an orientable gluing. Each length-$j$ cycle contributes two vertices joined by $j$ parallel edges in the incidence graph. The distinguished edge contributes zero cycle rank. Thus
+\[
+ d_\rho=g-c(\sigma_\rho),\qquad
+ N_\rho=O\bigl(g+d_\rho\log(d_\rho+1)\bigr).
+\]
+These are closed **sphere triangulations for every input**, and the original reading edges and matching paths survive. Uniformly $N_\rho=O(g\log(g+1))$.
+
+The inverse costs less than an arbitrary colouring of the final triangulation. All the original matching paths, their marked terminals, and the flags identifying the two reading edges can be marked on $O(g)$ simplices, with a bounded alphabet and polynomially many root choices. In a triangulation with $N=O(g\log(g+1))$ tetrahedra there are $O(N)$ simplices. The number of ways to supply these marks is at most
+\[
+ \operatorname{poly}(N)\sum_{j\le Cg}\binom{C'N}{j}C''^{\,j}
+   =\exp\bigl(O(g\log\log(g+2))\bigr).
+\]
+The marks read the rooted input up to polynomial ambiguity. After pigeonholing the size, for some $N_g=O(g\log(g+1))$ the construction therefore gives
+\[
+ \log S_{N_g}\ \ge\ \log(g!)-O(g\log\log(g+2)).
+\]
+Here $S_N$ counts unmarked generalized triangulations. This exhibits almost the entire factorial input count on closed spheres. Obtaining $N_\rho=o(g\log g)$ on a factorial-scale subset would turn it into an unbounded rate per tetrahedron.
+
 ## Cost of rearranging selected holes
 
 On a triangulated punctured sphere of $t$ triangles, an arbitrary permutation of $h$ specified boundary circles is realized by a mapping cylinder with $O(t+h\log(h+1))$ tetrahedra. The homeomorphism may be chosen freely subject to the prescribed permutation and can be taken to be the identity outside a disk with these $h$ holes. Here lengths of the old boundary circles are included in $t$. This assertion does not prescribe a braid.

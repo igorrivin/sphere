@@ -22,13 +22,15 @@ Each subdivision adds four tetrahedra, independently of the history. The star of
 
 After $t$ steps the numerical arc contains $t$ written stations alternating with $t+1$ unused representatives. Together with the guard this gives $m=2t+2$. Different successive choices of gap ranks produce different permutations of the written stations. Conversely, reading the final vertices in chronological order gives each rank by comparing it with the previously visited vertices on the numerical path. The initial guard fixes the working orientation during construction; the decoder above already allows both path orientations.
 
+In this particular stock $V$ is also distinguishable from $D$ by degree for $t\ge2$. Their degrees are $2t+5$ and $t+6$. The guard end of the recovered numerical path begins with two consecutive vertices with no centre neighbour. At the other end the first unused representative is followed by a written station. This identifies the numerical orientation from the unmarked output.
+
 For any deterministic rule fixing a valid chart for each allowed gap at each history, let $G_t$ be the number of allowed gap-rank words of length $t$. Then
 $$
-                   S_{18t+14}\ \ge\ G_t/8 .
+                   S_{18t+14}\ \ge\ G_t/2 .
 $$
 For example, choose uniformly among the $g_j$ allowed gaps after $j$ writes, always retaining at least the daughter choices when they exist. Each realization's probability is the product of the reciprocal branching counts. The entropy chain rule yields
 $$
- \log S_{18t+14}\ \ge\ \sum_{j=0}^{t-1}\mathbb E[\log g_j]-\log 8 .
+ \log S_{18t+14}\ \ge\ \sum_{j=0}^{t-1}\mathbb E[\log g_j]-\log 2 .
 $$
 The expectation is over the whole branching process. A single long history with many options does not estimate it with a rigorous lower bound. Divergence, however slow, of the average on the right divided by $t$ would prove a superexponential lower bound along these exact sizes.
 
@@ -48,13 +50,21 @@ Choose a gap-parent pair with probability $w(d)/A_j$. The initial write has one 
 $$
  \log S_{18t+14}\ \ge\
  \sum_{j=1}^{t-1}\mathbb E[\log A_j] -
- \log(4t).
+ \log t.
 $$
 
-To prove this, give a history weight $\prod_j w(d_j)$. An unmarked output has at most $4t$ choices of the indexed tree and root centre. With these fixed, recover the tree and orient it from its root. Put a positive integer on each oriented edge, the birth time of the child minus that of its parent. This vector recovers all birth times by sums along root paths from time one. The chronological station list then gives each insertion rank, and the rooted tree gives the parents. Thus two histories of the deterministic chart rule mapping to the same marked output have different vectors. The total product weight of *all* vectors on its $t-1$ edges is one, including those that do not give valid time orders. This bounds the total history weight by $4t S_N$. On the other hand the choice probabilities give its exact value as $\mathbb E[\prod_j A_j]$. Taking logarithms and applying Jensen's inequality proves the claim.
+To prove this, give a history weight $\prod_j w(d_j)$. An unmarked output has a unique numerically oriented indexed tree on the symbolic stock and at most $t$ possible root centres. With these fixed, recover the tree and orient it from its root. Put a positive integer on each oriented edge, the birth time of the child minus that of its parent. This vector recovers all birth times by sums along root paths from time one. The chronological station list then gives each insertion rank, and the rooted tree gives the parents. Thus two histories of the deterministic chart rule mapping to the same marked output have different vectors. The total product weight of *all* vectors on its $t-1$ edges is one, including those that do not give valid time orders. This bounds the total history weight by $t S_N$. On the other hand the choice probabilities give its exact value as $\mathbb E[\prod_j A_j]$. Taking logarithms and applying Jensen's inequality proves the claim.
 
 One explicit choice with a long tail is
 $$
  w(d)=\frac{1}{\log_2(d+1)}-\frac{1}{\log_2(d+2)}.
 $$
 The sum telescopes to one. An attachment to a parent $d$ writes back therefore costs $-\log_2 w(d)=\log_2 d+2\log_2\!\log_2 d+O(1)$ bits at large $d$. This charge is only for recovering birth order; every attachment still uses the same ten tetrahedra. A sparse set of returns to old parents can be used whenever the extra accessible gaps compensate for their prefix lengths. No divergence estimate for this weighted branching process is assumed.
+
+### Two accessible gaps for every older parent
+
+There is a simultaneous guarantee at every age under the following choice of charts. Give each gap its canonical four-face prefix inherited from the bank where that gap was born. Use that prefix when choosing among its allowed parent caps. Different live prefixes have disjoint triples of interior edges. Fix a named rim side $e$ of a prefix and its incident prefix face $F$.
+
+If a centre $Z$ is born in a write, the cone puts an actual tetrahedron $Z*F$ on each bank. On either bank this tetrahedron witnesses both the daughter's face $F$ and the face $eZ$ on the very same true rim edge. If the side itself was capped in this write, use the daughter copy of that side on the indicated bank. A write in another gap preserves this tetrahedron and its incident canonical prefix face. Even if it cuts through the $eZ$ face or splits $e$, the two faces of the old tetrahedron still use the same true edge. When the gap itself is refined, the old tetrahedron remains attached on one of the two banks of $F$. The canonical prefix of that bank's daughter therefore still admits $Z$ as a parent. Starting independently in the two gap subtrees born with $Z$ gives two distinct surviving gaps after every later step. This argument uses one inherited prefix per gap.
+
+In particular $g_{j,d}\ge2$ simultaneously for every $1\le d\le j$ in this family. Thus $A_j\ge2\sum_{d\le j}w(d)$, whose limit is two for every probability law above. Obtaining an unbounded geometric mean requires controlling additional accessible gaps beyond these two guaranteed descendants.

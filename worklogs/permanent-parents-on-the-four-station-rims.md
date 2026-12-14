@@ -132,3 +132,35 @@ The [four-rim inventory check](verify_four_permanent_parents.py)
 tests the four caps on a **single** data prefix for every remaining
 station after every write. Its default 24-letter word has 392
 tetrahedra and Regina recognizes the sphere with `--recognise`.
+
+## Simultaneous subsets at exact size
+
+At a data station choose any subset $A$ of the four parents, including
+the empty set. Append all $|A|$ indicated cap triangles to the same
+four-face port along their distinct rim edges. Each attached triangle
+introduces its own parent vertex. Even for adjacent rim edges this is
+a triangulated polygon. The extra directions added at the two
+different corners mapping to $X$ have different material parents, so
+the two closed arcs in the material vertex link remain disjoint.
+The surgery costs $8+2|A|$. For each chosen rail its own cap has a copy
+on both daughters. The other sides at its parent remain rim edges
+because the other cap triangles use other parents. This preserves the
+simultaneous inventory at every remaining station.
+
+The new centre sees precisely $A$ among the parent vertices. With $m$
+data stations and $2m$ caps in total the volume is $16m+56$, independent
+of their distribution. For $m\ge9$ one therefore has the unmarked bound
+$$
+                    S_{16m+56}\ \ge\ \binom{4m}{2m}.
+$$
+Indeed choose any $2m$ of the $4m$ ordered station-parent incidences.
+The same five largest-degree vertices recover the unoriented numerical
+path and the individual centres. A data centre has at most four other
+centre neighbours; a parent has at most $m$. The degrees of $D,V$
+remain $m+10,m+7$. On the forward path the first four station centres
+are a vertex cover of the bipartite graph of all $2m$ cap incidences.
+On the reversed path the proposed first four are data centres. Their
+combined degrees in that graph are at most $16<2m$, so they cannot
+cover the graph. The forward order and all the chosen subsets are
+therefore determined by the unmarked triangulation. The verifier's
+`--subsets` mode reads these subsets on an isomorphism-signature copy.

@@ -1,0 +1,19 @@
+# A common material letter on two exterior edge circles
+
+For every permutation of $p$ letters, $p\geq3$, a triangulation with $20p$ tetrahedra carries each letter as a single material vertex in the cyclic orders of two exterior edges. It retains one independent ribbon arm per letter. Coning the whole ribbon gives a $24p$-tetrahedron table with the same two orders. For the positive-genus ribbon the cone point has the genus of the closed ribbon surface as its link. This supplies a direct reader for the [flat polar switches](flat-polar-switches-on-two-exterior-tagged-registers.md).
+
+## Construction
+
+Start with the two transversely joined polygon fans. Write $Q$ for the ideal vertex, $H,D$ for the two directions in its link, and $e_i$ for the actual $HD$ edge of letter $i$. The exterior edges $HR,DU$ see the $e_i$ in source and destination order, respectively. Each letter has two different $QHD$ faces with base $e_i$. [Original incidence table](bulk-permutation-on-two-exterior-edge-registers.md)
+
+Give each of those two faces its own two-tetrahedron pillow with a private vertex, denoted $B_i,C_i$. Both $HDB_i$ and $HDC_i$ use $e_i$. Slit their union and insert the four tetrahedra formed by coning its double from a new vertex $L_i$. The two triangles have distinct third vertices and form an embedded disk. The split gives two daughters of $e_i$; each has a face $HDL_i$.
+
+The numerical face $HDR$ at the $i$-th source occurrence uses one of these daughters. On that daughter insert a two-tetrahedron pillow between $HDR$ and $HDL_i$, giving a new edge $RL_i$ and a face $HRL_i$. At the donor occurrence repeat with $HDU$ and $HDL_i$ on its incident daughter, obtaining $DUL_i$. Even if the first pillow split the daughter needed by the second, both new daughters carry an $HDL_i$ face. Each new triangle on $HR$ or $DU$ is beside the old numerical occurrence at that same position. The other letter edges are distinct and retain their faces.
+
+The original two fans have $8p$ tetrahedra. Each letter costs four tetrahedra for the face pillows, four for the disk slit, and four for the numerical insertions. The detours $H B_i D$ through the chosen first faces are still in the polar link. Applying the ribbon-cone table to these detours adds $4p$ tetrahedra. Only its polar faces are opened, and the two numerical edges and their new letter triangles survive. [Ribbon-cone construction](sharing-reference-paths-and-renewing-a-bouquet-of-spokes.md)
+
+## Reading and further cuts
+
+Mark the set of vertices $L_i$ with a single colour. Choose the two exterior edges and a directed starting position in each cyclic order. Filtering each edge rotation by that one colour gives every letter once on each side. Match the two occurrences by equality of their material vertex. The two orders determine the input permutation. A triangulation on $N$ tetrahedra has at most $4N$ vertices and $6N$ edges, so these choices give at most $2^{4N}N^{O(1)}$ decorations. In particular the $24p$-tetrahedron family has at least (p!\exp$-O(p)$) unmarked types. These tables still include ideal vertices.
+
+The [native construction and reader](verify_direct_exterior_permutation_tags.py) inspect the actual daughters when printing each occurrence. On a positive-genus one-cuff stock the verifier bisects the $QZ$ edge at $W$, finds two distinct $WH$ or $WD$ rim edges, and checks a nonseparating cap at $Z$ followed by the opposite four-triangle disk fold at $Q$. It checks both words on the new table and recognises the resulting solid torus when the initial polar genus was one. In a separate three-block case it removes three four-valent extra cuffs by octahedral moves, checks both words after each move, and repeats the cap and fold. None of these one-sided checks requires the two $HD$ daughters of a given letter to reunite. A later filling that needs the same true $HD$ edge on both sides must establish that extra incidence.

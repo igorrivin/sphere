@@ -1,0 +1,37 @@
+# Gathering strands through a rooted tree of filled solid tori
+
+Let a triangulated solid torus have a specified meridian disk on which it can be cut to a ball of size $t$. Choose $k$ distinct entrance points on its boundary, disjoint from that disk, and reserve a small outlet disk away from them and the meridian. One may replace the interior triangulation by one of size $O(t+k)$ containing $k$ disjoint properly embedded arcs. Each entrance has its own arc ending on the outlet disk. The outlet has a row of $k$ tips and a mesh of size $O(k+1)$. The construction chooses which entrance occupies each position of the row. Marked cells outside the solid torus need no modification, except for the agreed mesh on the outlet.
+
+Cut on the specified meridian. In the cut-open ball choose two nested subdisks of the outlet. The complement of the larger open disk in the boundary sphere is the source disk. The smaller disk is the destination, and the annulus between the disks is the side of the desired product. Put a small disk around each entrance in the source. Connect their boundaries and the outer boundary by a tree in a refinement of the face-adjacency graph. The tree can avoid both copies of the cut meridian. Their complements in the source leave a connected surface. A thin contour of the tree visits the entrance disks in an order determined by the tree. Following that contour gives a chain of disjoint cuts from the outer boundary through the holes, cutting the punctured source disk to a disk. Each side of a tree edge is used at most a constant number of times. The cuts and a mesh containing them have size $O(t+k)$. If the old source boundary mesh must be exact, first take a product collar of that mesh and do the local refinements on the inner side. The entrance tips extend across the collar by disjoint vertical edges. Refinements can be kept off the meridian copies.
+
+On the destination use a row of $k$ holes numbered in the contour order. Join them in that order to give the corresponding chain of cuts. On the two cut disks use the same rectangles for corresponding boundary intervals; these rectangles can be triangulated linearly in the number of their boundary edges. Cone the boundary of the disk product to triangulate a ball, then reglue the duplicated cut rectangles. This is the product of the punctured disks and has size $O(t+k)$. Restore each puncture by a disk product containing its centre-to-centre strand. Regluing the meridian copies produces the claimed arcs in the original solid torus. The same construction applies directly to a ball. The linear row construction is also used in the [sparse hole-rearrangement proof](repairing-cycles-in-the-two-end-sphere-filling.md).
+
+Now prescribe one parent outlet for each vertex of a rooted tree of such pieces. Child outlets match disjoint disks on the parent. Let $s_e$ count the original tips whose route to the root uses edge $e$. Process children first. Their arriving rows supply the actual entrance tips at the parent. No permutation of any arriving row is required. With initial cut-ball sizes $t_v$ and $k$ original tips, the total tetrahedral cost is
+
+$$
+ O\!\left(\sum_v t_v+k+\sum_e s_e\right).
+$$
+
+Indeed, the extra boundary mesh received at a parent has size $O(s_e+1)$ on each used child port. The graph assembled from the strands consists of disjoint routes to distinct root tips. Each original tip contributes its depth to $\sum_e s_e$. For a tree of depth $D$ this sum is at most $kD$.
+
+A solid torus built by cutting on a chosen slope, capping and coning already supplies the meridian disk in this statement. At an orbit of $b$ holes with boundary size $O(b)$, it therefore supports a gathering step with cost $O(b+k)$ for $k$ strands. The cut-ball size and the number of physical entrances, rather than the number of possible routes through the hub, enter this estimate.
+
+For the sphere-counting application one still needs closures of the root strands that give the required fundamental-group relations and preserve the numerical reader. If those closures specify a permutation of the root tips, its geometric realization is an additional cost. The estimate above applies to free outlet order and does not supply that permutation.
+
+## A deterministic family with a shallow contracted graph
+
+Write $r=bk$, with $b\ge4$, and let $q=\lfloor b/2\rfloor$. Form a breadth-first $q$-ary tree on $k$ group names. Its depth is $O(1+\log k/\log b)$. The vertex word of a depth-first tour starting and ending at the root has length $2k-1$. A nonroot vertex occurs once per incident tree edge and the root occurs once more than its degree. Thus the number $f_v$ of prefix occurrences of each name is at most $b$.
+
+Prescribe this entire tour as the prefix of a word. Complete the remaining $r-2k+1$ positions arbitrarily subject to every name occurring exactly $b$ times. This gives a partition of the numbered positions into $b$-element sets. Forgetting the group names has no cost because the first prescribed occurrence of each name anchors it. Equivalently specify the permutation whose restriction to each set is the cycle in increasing numerical order. The resulting permutations are distinct, and their exact number is
+
+$$
+ \frac{(r-2k+1)!}{\prod_v(b-f_v)!}.
+$$
+
+For $L=r-2k+1\ge r/2$, use $\log(L!)\ge L\log L-L$ and $\prod_v(b-f_v)!\le b^L$. The logarithm of the count is at least $L\log(r/b)-O(r)$. After contracting the cycles, the path of consecutive numbered positions contains the specified tree. Every edge of the tree occurs as an adjacent pair in the prefix. Thus these parameters provide both the shallow tree and their count, uniformly and without an expansion assumption.
+
+There is a corresponding elementary statement about groups. In the graph formed by the numeric path and the cycle edges, attach a disk along each of the disjoint $b$-cycles. Collapsing these pairwise disjoint contractible subcomplexes is a homotopy equivalence. The resulting graph has $k$ vertices, $r-1$ numeric edges and free fundamental group of rank $r-k$. Relative to the chosen tree, the loop through each off-tree numeric edge and its tree return gives an exact free basis. Realising these loops by simultaneous geometric fillings while keeping printed cells is an additional task.
+
+## Closing with an unconstrained complementary matching
+
+Suppose $2a$ arriving tips occur in the contour order on a root disk, and the old strands prescribe a perfect matching $M$ of these tips. If the closure condition only requires an alternating path, it can always be met in this order. Begin with the $a$ old edges. At each step the surviving tips are the two endpoints of each current path. As long as at least two paths survive, some two consecutive surviving tips belong to different paths. Join them and delete those tips from the circular list. This merges the two paths. Joining consecutive surviving tips gives a chord that crosses none of the previously added chords. The $a-1$ chords so constructed and $M$ form a single alternating path. A polygonal disk containing all the new chords as edges has an $O(a)$ triangulation since the chords are disjoint. This applies if the local topological problem allows a complementary matching as in the [forest filling criterion](two-end-tree-fillings-of-a-registered-surface-product.md). Closing every individual off-tree generator to its original mate imposes a different endpoint requirement.
